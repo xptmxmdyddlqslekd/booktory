@@ -1,0 +1,1080 @@
+<!DOCTYPE html>
+<html lang="ko"><script>if(/[?&]kiosk=1/.test(location.search)){document.documentElement.classList.add('kiosk');document.documentElement.dataset.theme='light'}</script>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>책 위치 찾기 배치도</title>
+<style>
+/* VOICE: 사서교사의 작업 도구 — 차분하고 정확하게
+   IDEA: 게시용 안내도를 그대로 세운 3D 모형 + 서가 정면 설계도
+   PICTURE: 3D 도서관 모형(첫 화면의 절반 이상)
+   COLOUR and TYPE: 검색 PC 프로그램의 남색 #23408e, 강조 주황 #ff7a1a / Pretendard→Noto Sans KR
+   LAYOUT: 넓은 화면은 모형 왼쪽·편집 오른쪽, 폰은 모형 위·편집 아래 */
+:root{color-scheme:light dark;--bg:light-dark(#eef1f8,#0e1322);--card:light-dark(#ffffff,#171e35);--ink:light-dark(#18213d,#e8ecf7);--sub:light-dark(#5a6584,#a3acc9);--line:light-dark(#d9dfec,#2a3456);--navy:#23408e;--navy2:light-dark(#23408e,#8fa8ff);--acc:#ff7a1a;--scene:light-dark(#dfe5f1,#1a2340)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Pretendard,'Noto Sans KR',sans-serif;overflow-x:clip}
+.top{background:var(--navy);color:#fff;padding:14px max(4vw,16px) 16px}
+.top small{font-size:14px;opacity:.8}
+.top h1{margin:2px 0 0;font-size:clamp(24px,4vw,34px);line-height:1.1;font-weight:900}
+.wrap{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px;padding:16px max(4vw,16px) 40px;max-width:1400px;margin:0 auto}
+.view{position:sticky;top:12px;align-self:start}
+#three{position:relative;height:min(74vh,720px);border-radius:14px;overflow:hidden;background:var(--scene);border:1px solid var(--line)}
+#three canvas{display:block;width:100%;height:100%}
+.viewbar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:8px}
+.hint{font-size:13px;color:var(--sub)}
+.fbar{flex-basis:100%;display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.fbar[hidden]{display:none}
+.filt{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 14px}.filt button{min-height:36px;padding:0 12px;font-size:14px;border-radius:999px}.filt button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.gdlg{position:fixed;inset:0;background:rgba(20,28,45,.6);z-index:50;display:flex;align-items:center;justify-content:center;padding:16px}.gdlg[hidden]{display:none}
+.gbox{background:var(--card);border-radius:14px;max-width:min(1400px,100%);max-height:100%;display:flex;flex-direction:column;overflow:hidden}
+.gbar{display:flex;gap:8px;align-items:center;padding:10px 12px;flex-wrap:wrap}.gsp{flex:1}#gpick.on{background:#23408e;color:#fff}#gpickbar{display:inline-flex;align-items:center;gap:8px}#gpickbar[hidden]{display:none}.ghint{font-size:13px;color:#555}#gimg.pick{cursor:pointer}#gpop{position:fixed;z-index:60;background:#fff;border:1px solid #c9d0dc;border-radius:10px;box-shadow:0 6px 24px rgba(0,0,0,.2);padding:10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;max-width:320px}#gpop[hidden]{display:none}#gpop b{width:100%;font-size:14px}#gpop input{flex:1;min-width:0;padding:6px 8px;border:1px solid #c9d0dc;border-radius:6px;font:inherit}.gkind{display:inline-flex;border:1px solid #c9d0dc;border-radius:8px;overflow:hidden}.gkind button{border:0;border-radius:0;background:#fff;padding:6px 12px;font-weight:600;cursor:pointer}.gkind button+button{border-left:1px solid #c9d0dc}.gkind button.on{background:#23408e;color:#fff}#gimg{max-width:100%;max-height:calc(100vh - 110px);object-fit:contain;background:#fff;display:block}
+#gprintarea{display:none}
+@media print{@page{size:A4 landscape;margin:0}body>*{display:none!important}#gprintarea{display:block!important}#gprintarea img{width:100%;display:block}}
+.bset{display:inline-flex;align-items:center;gap:4px}.bset button{min-height:38px;padding:0 10px;font-size:14px}.fgrp{display:flex;flex-wrap:wrap;gap:8px}
+.fbar kbd{font:12px/1 inherit;margin-left:6px;padding:3px 5px;border:1px solid var(--line);border-radius:5px;color:var(--sub)}
+.fmsg{flex-basis:100%;margin:0;font-size:14px;color:var(--ink)}
+@media (hover:none),(max-width:600px){.fbar kbd{display:none}}
+button{font:inherit;font-size:15px;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button.pri{background:var(--navy);color:#fff;border-color:var(--navy)}
+.panel{display:grid;gap:14px;align-content:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.card h2{margin:0 0 10px;font-size:18px;color:var(--navy2)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{min-height:40px;padding:0 12px;font-size:14px;border-radius:20px}
+.chip b{color:var(--navy2);margin-right:4px}
+.chip.off{opacity:.45}
+.chips{display:grid!important;gap:12px}.zone h3{display:flex;align-items:center;gap:6px;margin:0 0 6px;font-size:15px}.zone h3 i{width:12px;height:12px;border-radius:3px;display:inline-block}.zc{display:flex;flex-wrap:wrap;gap:6px}
+.chip.on{background:var(--acc);border-color:var(--acc);color:#fff}.chip.on b{color:#fff}
+.edhead{display:flex;gap:10px}
+label{font-size:14px;color:var(--sub)}
+.edhead label{display:grid;gap:4px}.edhead .grow{flex:1}
+select{font:inherit;font-size:16px;height:44px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+input[type=text]{font:inherit;font-size:16px;height:44px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);width:100%}
+#fNo{width:4.5em}
+.area{margin:8px 0 12px;font-size:14px;color:var(--sub)}
+.steps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.step{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;text-align:center;gap:4px}
+.step span{grid-column:1/-1;font-size:14px;color:var(--sub);text-align:start}
+.step b{font-size:26px}.step button{padding:0;font-size:22px}
+.toggles{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:12px}
+.toggles label{display:flex;align-items:center;gap:6px;min-height:36px;color:var(--ink);font-size:15px}
+.toggles input{width:20px;height:20px;accent-color:var(--navy)}
+.sides{display:flex;gap:6px;margin-bottom:8px}.sides:empty{display:none}
+#rowctl{display:grid;gap:6px;margin-top:12px}#rowctl:empty{display:none}#rowctl .rc{display:flex;align-items:center;gap:6px;flex-wrap:wrap}#rowctl .rc>b{width:3.2em;font-size:15px}#rowctl button{min-height:38px;padding:0 10px;font-size:14px}#rowctl button.on{background:var(--navy);color:#fff;border-color:var(--navy)}#rowctl h3{margin:0 0 2px;font-size:15px;color:var(--sub);font-weight:500}
+.sides button.on{background:var(--navy);color:#fff}
+#front svg{width:100%;height:auto;display:block}
+#front .cell{cursor:pointer}
+.result{margin:12px 0 0;font-size:15px;color:var(--sub)}
+.result b{display:block;font-size:clamp(22px,3vw,28px);color:var(--ink);line-height:1.2}
+.note{margin:0 0 8px;font-size:14px;color:var(--sub)}
+textarea{width:100%;height:110px;font:13px/1.4 ui-monospace,monospace;padding:8px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);resize:vertical}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+#msg{font-size:14px;color:var(--acc)}
+@media(max-width:860px){.wrap{grid-template-columns:minmax(0,1fr)}.view{position:static}#three{height:54vh;min-height:320px}}
+@font-face{font-family:"Pretendard";font-weight:400;font-display:swap;src:url(../assets/16f6c9c28c.woff2) format("woff2")}@font-face{font-family:"Pretendard";font-weight:600;font-display:swap;src:url(../assets/9923c930e0.woff2) format("woff2")}@font-face{font-family:"Pretendard";font-weight:800;font-display:swap;src:url(../assets/47eb1257cd.woff2) format("woff2")}
+.kiosk body{overflow:hidden}.kiosk .top{display:none}
+.kiosk .wrap{display:block;padding:0;max-width:none;height:100vh;position:relative}
+.kiosk .view{position:static}.kiosk #three{height:100vh;border-radius:0;border:0}
+.kiosk .viewbar{position:absolute;top:8px;left:8px;margin:0}.kiosk .viewbar>*:not(#all){display:none!important}
+.kiosk .viewbar #all{font-size:15px;padding:8px 14px;border-radius:999px;box-shadow:0 3px 10px #0003}
+.kiosk .panel{position:absolute;right:8px;bottom:8px;width:min(340px,48vw);max-height:62vh;overflow:auto;gap:0}
+.kiosk .panel.off,.kiosk .panel .card:not(:has(#front)){display:none}
+.kiosk #rowctl,.kiosk #rowhint,.kiosk .panel .toggles,.kiosk .panel .card h2{display:none}
+.kiosk #front,.kiosk #sides{pointer-events:none}.kiosk .panel .card{padding:10px 12px;box-shadow:0 6px 18px #0003}
+.kiosk .panel.noexact #front,.kiosk .panel.noexact #sides{display:none}.kiosk #result{margin:6px 0 0;font-size:15px}.kiosk #result b{color:#c2410c}
+</style>
+<script type="importmap">{"imports":{"three":"../vendor/three.module.js","three/addons/":"../vendor/addons/"}}</script>
+</head>
+<body>
+<header class="top"><small>함박꽃북토리 · 책 위치 찾기</small><h1>배치도</h1></header>
+<main class="wrap">
+  <section class="view">
+    <div id="three"></div>
+    <div class="viewbar"><button id="all">전체 보기</button><button id="fmove">가구 옮기기</button><button id="mkguide">안내도 만들기</button><span class="bset" role="group" aria-label="블라인드 모두"><span class="hint">블라인드</span><button data-b="0">올림</button><button data-b="1">중간</button><button data-b="2">내림</button></span><div id="fbar" class="fbar" hidden><div class="fgrp"><button id="frot">↻ 90° 돌리기 <kbd>T</kbd></button><button id="fundo">↶ 되돌리기 <kbd>Ctrl+Z</kbd></button></div><div class="fgrp"><button id="fcopy">위치 복사</button><button id="freset">기본 자리로</button></div><p id="fmsg" class="fmsg" role="status"></p></div><span class="hint">드래그로 돌리기 · 두 손가락으로 확대 · 서가를 누르면 선택 · 문을 누르면 열고 닫기 · 키보드: WASD/방향키 이동 · Q/E 돌리기 · R/F 기울이기 · +/− 확대 · Space 전체 보기</span></div>
+  </section>
+  <section class="panel">
+    <div class="card"><h2>서가 고르기</h2><div class="filt" id="filt" role="group" aria-label="보기"></div><div class="chips" id="chips"></div></div>
+    <div class="card">
+      <div class="edhead"><label>번호<input type="text" id="fNo"></label><label class="grow">이름<input type="text" id="fName"></label></div>
+      <label style="display:grid;gap:4px;margin-top:8px">구역<select id="fZone"></select></label>
+      <div class="area" id="fArea"></div>
+      <div class="steps">
+        <div class="step"><span>연 (가로 칸 수)</span><button data-k="yeon" data-d="-1" aria-label="연 줄이기">−</button><b id="vYeon"></b><button data-k="yeon" data-d="1" aria-label="연 늘리기">+</button></div>
+        <div class="step"><span>단 (층 수)</span><button data-k="dan" data-d="-1" aria-label="단 줄이기">−</button><b id="vDan"></b><button data-k="dan" data-d="1" aria-label="단 늘리기">+</button></div>
+      </div>
+      <div class="toggles"><label><input type="checkbox" id="fBoth"> 양면 서가</label><label><input type="checkbox" id="fUse"> 학생 안내에 사용</label></div>
+    </div>
+    <div class="card">
+      <h2>정면 그림</h2>
+      <div class="sides" id="sides"></div>
+      <div id="front"></div>
+      <div id="rowctl"></div>
+      <p class="note" id="rowhint" style="margin-top:8px">단을 빼면 맨 위 단부터 빠져요.</p>
+      <p class="result" id="result">칸을 누르면 학생 화면처럼 3D 모형에 표시돼요.</p>
+      <div class="toggles"><label><input type="checkbox" id="fTop"> 맨 위 칸을 1단으로 세기</label></div>
+    </div>
+    <div class="card">
+      <h2>설정 내보내기</h2>
+      <p class="note">고친 내용은 이 기기에 저장돼요. 다 맞추면 복사해서 채팅에 붙여 주세요. 검색 PC 프로그램에 넣을 때 이 값을 써요.</p>
+      <textarea id="out" readonly aria-label="서가 설정 JSON"></textarea>
+      <div class="row"><button id="copy" class="pri">복사</button><button id="reset">처음 값으로</button><span id="msg" role="status"></span></div>
+    </div>
+  </section>
+</main>
+<div id="guide" class="gdlg" hidden role="dialog" aria-label="안내도 미리 보기"><div class="gbox"><div class="gbar"><span class="gkind" role="group" aria-label="안내도 종류"><button data-g="학생">학생용</button><button data-g="교직원">교직원용</button><button data-g="관리">사서·관리용</button></span><button id="gpick" aria-pressed="false">서가 고르기</button><span id="gpickbar" hidden><span class="ghint">흐린 번호 누르면 넣기 · 진한 번호 누르면 빼기</span><button id="greset">기본으로</button></span><span class="gsp"></span><button id="gprint">인쇄</button><button id="gpdf" class="pri">PDF 저장</button><button id="gsave">PNG 저장</button><button id="gclose">닫기</button></div><img id="gimg" alt="안내도"></div><form id="gpop" hidden><b id="gpopt"></b><input id="gpopin" list="gpoplist" placeholder="표에 넣을 이름 (예: 회의 자료)" maxlength="16"><datalist id="gpoplist"></datalist><button class="pri">넣기</button><button type="button" id="gpopx">취소</button></form></div>
+<div id="gprintarea"><img id="gpimg" alt=""></div>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+{
+const ZONES={'일반도서':'#23408e','신착도서':'#c2185b','그림책':'#b45309','만화책':'#7b1fa2','혜움다움':'#2f7d4f','도서관 복도':'#0288d1','준비실':'#8a919d','대출·반납대':'#a16207'};
+const zc=s=>ZONES[s.zone]||'#23408e';
+const S=0.6/23.5*0.97, CX=517 /* 0.97: 실제 면적(총 275.41㎡)에 맞춰 가로·세로를 3% 줄임(높이는 그대로) */, CY=110, U=0.32, KEY='bookstory-shelfmap-v145';const minorLabels=[];
+// 북쪽 띠를 DZ만큼 늘림(입구 쪽 1번 서가 비율 보정): YZ0~YZ1 구간이 늘어나고 그 북쪽은 통째로 밀림
+const YZ0=-62,YZ1=-58,DZ=27.5,ym=y=>y>=YZ1?y:(y<=YZ0?y-DZ:YZ0-DZ+(y-YZ0)*(YZ1-YZ0+DZ)/(YZ1-YZ0));
+// 서쪽 블록(창고·복도, x<401)은 북쪽 줄을 WS만큼 남쪽으로: 복도 서가 앞선 = 반납함 남쪽 끝
+const WS=0,ymx=(x,y)=>ym(y)+(x<401?(y<=YZ0?WS:y>=YZ1?0:WS*(YZ1-y)/(YZ1-YZ0)):0);
+// 기둥 간격 통일(창가 기둥 7개를 같은 간격으로): 원래 x → 새 x (기둥 폭 20은 그대로)
+const PW=18.8,XO=[-12,8,28,177,197,330,350,489.5,509.5,668.75,688.75,848,868,1006.5,1026.5,1046.5],GS=176.25,
+  XN=[-12,8,8+PW,8+GS,8+GS+PW,8+2*GS,8+2*GS+PW,8+3*GS,8+3*GS+PW,8+4*GS,8+4*GS+PW,8+5*GS,8+5*GS+PW,8+6*GS,8+6*GS+PW,8+6*GS+PW+20];
+const xm=x=>{if(x<=XO[0])return x;for(let i=1;i<XO.length;i++)if(x<=XO[i]){const t=(x-XO[i-1])/(XO[i]-XO[i-1]);return XN[i-1]+t*(XN[i]-XN[i-1]);}return x+XN[XN.length-1]-XO[XO.length-1];};
+const P=(x,y)=>[(xm(x)-CX)*S,(ymx(x,y)-CY)*S];
+// 실제(보이는) 좌표 → 원래 좌표, 그리고 실제 좌표로 상자 그리기
+const yr=m=>m>=YZ1?m:(m<=YZ0-DZ?m+DZ:YZ0+(m-(YZ0-DZ))*(YZ1-YZ0)/(YZ1-YZ0+DZ));
+const rectM=(x,a,w,b,h,c,base,opt)=>rect(x,yr(a),w,yr(b)-yr(a),h,c,base,opt);
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DEF=[{"no": "1", "zone": "일반도서", "name": "교직원용 비문학 ①", "area": "출입문 옆 벽, 문 달린 장 3개(문 열고 찾기) · 3연은 구석 한 칸짜리 장 · 담긴 자료: 교직원용 비문학, 000~900(800 제외) · 1연(맨 왼쪽) 맨 아래 칸: 국어사전", "yeon": 3, "dan": 6, "both": false, "use": true, "r": [509.5, -76.38, 23.5, 68.38], "f": "E", "uh": 1.23958, "yw": [2, 2, 1], "ro": {"1": {"split": true}, "3": {"split": true}, "4": {"split": true}, "5": {"split": true}}, "plain": [3], "dc": [{"b": 2, "lo": [0x24318f, 0x8cc63f]}, {"b": 2, "lo": [0x8cc63f, 0x8cc63f]}, {"b": 2, "lo": 0x24318f}], "door": {"b": 2, "rev": [3]}, "kb": 0.12, "cn": [{"yeon": 1, "danFromBottom": 1, "note": "국어사전"}]}, {"no": "2", "zone": "일반도서", "name": "교직원용 비문학 ②", "area": "출입문 옆 안쪽 벽, 문 달린 장 4개(문 열고 찾기) · 담긴 자료: 교직원용 비문학, 000~900(800 제외)", "yeon": 4, "dan": 6, "both": false, "use": true, "r": [527.32, -94, 141.43, 23.5], "f": "S", "uh": 1.23958, "ro": {"1": {"split": true}, "3": {"split": true}, "4": {"split": true}, "5": {"split": true}}, "dc": [{"b": 2, "lo": [0x8cc63f, 0x8cc63f]}, {"b": 2, "lo": [0x24318f, 0x8cc63f]}, {"b": 2, "lo": [0x8cc63f, 0x24318f]}, {"b": 2, "lo": [0x8cc63f, 0x8cc63f]}], "door": {"b": 2}, "kb": 0.12}, {"no": "3", "zone": "일반도서", "name": "창가 수납장", "area": "나무 기둥 뒤 창가, 양문형 장 5개(문 열고 찾기)", "yeon": 5, "dan": 2, "both": false, "use": true, "r": [688.75, -94, 159.25, 23.5], "f": "S", "rh": [1.71875, 1.71875], "ro": {"1": {"split": true}}, "dc": [{"b": 2, "lo": 0x24318f}, {"b": 2, "lo": 0x8cc63f}, {"b": 2, "lo": 0x24318f}, {"b": 2, "lo": 0x8cc63f}, {"b": 2, "lo": 0x24318f}], "door": {"top": 2}, "uh": 0.70909, "kb": 0.12}, {"no": "4", "zone": "일반도서", "name": "100 철학 · 300 사회과학", "area": "나무 기둥 왼쪽, 벽 쪽 이동 서가", "yeon": 2, "dan": 2, "both": true, "use": true, "r": [570.75, -57.75, 59, 23.5], "f": "N", "fl": ["100 철학 쪽", "300 사회과학 쪽"]}, {"no": "5", "zone": "일반도서", "name": "000 총류 · 400 자연과학", "area": "나무 기둥 오른쪽, 벽 쪽 이동 서가", "yeon": 2, "dan": 2, "both": true, "use": true, "r": [730.75, -57.75, 59, 23.5], "f": "N", "fl": ["000 총류 쪽", "400 자연과학 쪽"]}, {"no": "6", "zone": "일반도서", "name": "원형 서가 300~400", "area": "나무 기둥 앞", "yeon": 11, "dan": 2, "both": false, "use": true, "arc": [678.75, 4, 94, 70.5]}, {"no": "7", "zone": "일반도서", "name": "800 문학 ①", "area": "가운데 앞줄 왼쪽", "yeon": 3, "dan": 3, "both": true, "use": true, "r": [549.75, 159, 117.5, 23.5], "f": "N", "end": {"yeon": 1, "dan": 3}}, {"no": "8", "zone": "일반도서", "name": "800 문학 ②", "area": "가운데 앞줄 오른쪽", "yeon": 3, "dan": 3, "both": true, "use": true, "r": [690.75, 159, 117.5, 23.5], "f": "N", "end": {"yeon": 1, "dan": 3, "label": "700 언어"}}, {"no": "9", "zone": "일반도서", "name": "800·900 ①", "area": "가운데 뒷줄 왼쪽", "yeon": 3, "dan": 3, "both": true, "use": true, "r": [549.75, 206, 117.5, 23.5], "f": "N", "end": {"yeon": 1, "dan": 3}}, {"no": "10", "zone": "일반도서", "name": "800·900 ②", "area": "가운데 뒷줄 오른쪽", "yeon": 3, "dan": 3, "both": true, "use": true, "r": [690.75, 206, 117.5, 23.5], "f": "N", "end": {"yeon": 1, "dan": 3, "label": "700 언어"}}, {"no": "11", "zone": "일반도서", "name": "바 테이블 아래 수납장 ①", "area": "창가 바 테이블 아래, 시계 기둥과 가운데 기둥 사이 · 문 달린 장 5개(문 열고 찾기) · 4·5연: 영어 원서", "yeon": 5, "dan": 2, "both": false, "use": true, "r": [509.5, 290, 159.25, 23.5], "f": "N", "uh": 1.04688, "ro": {"1": {"split": true}}, "dc": [0xf2cf3c, 0xe8743f, 0xf2cf3c, 0xe8743f, 0xf2cf3c], "door": {}, "kb": 0.12, "yn": {"4": "영어 원서", "5": "영어 원서"}}, {"no": "12", "zone": "일반도서", "name": "바 테이블 아래 수납장 ②", "area": "창가 바 테이블 아래, 가운데 기둥부터 그림책 앞 기둥까지 · 문 달린 장 5개(문 열고 찾기) · 지금은 비어 있음", "yeon": 5, "dan": 2, "both": false, "use": true, "r": [688.75, 290, 159.25, 23.5], "f": "N", "uh": 1.04688, "ro": {"1": {"split": true}}, "dc": [0xe8743f, 0xf2cf3c, 0xe8743f, 0xf2cf3c, 0xe8743f], "door": {}, "kb": 0.12}, {"no": "A", "zone": "일반도서", "name": "검색 PC 아래 사물함", "area": "창가 검색 PC 책상 아래, 양문형 장 2개(문 열고 찾기)", "yeon": 2, "dan": 2, "both": false, "use": true, "r": [434.5, 290, 55, 23.5], "f": "N", "uh": 1.23438, "dc": [0xdcc7a3], "door": {}, "cab": "사물함", "kb": 0.06}, {"no": "1", "zone": "신착도서", "name": "정기간행물·신착도서 장", "area": "창가, 신착도서 서가와 검색 PC 사이 흰색 장 · 문에는 정기간행물 전시, 문 안은 신착도서(문 열고 찾기)", "yeon": 2, "dan": 3, "both": false, "use": true, "r": [376, 290, 58.5, 23.5], "f": "N", "ro": {"3": {"name": "장 위"}}, "door": {"top": 2, "h": true, "mag": 2}, "kb": 0.06, "uh": 0.9837}, {"no": "2", "zone": "신착도서", "name": "신착도서 서가", "area": "창가 왼쪽 끝 구석, 키 큰 흰 책장(혜움다움 벽에서 20cm 튀어나온 벽 옆)", "yeon": 1, "dan": 6, "both": false, "use": true, "r": [357.83, 290, 18.17, 23.5], "f": "N", "kb": 0.06, "uh": 0.9837, "rh": [1, 1, 1, 1, 1, 0.8]}, {"no": "3", "zone": "신착도서", "name": "신착도서 전시서가", "area": "혜움다움 문 옆 고정창 앞, 구석 튀어나온 벽과 앞면을 맞춘 얇은 전시 서가(4단 × 3권, 최대 12권, 표지가 정면 · 높이는 정기간행물·신착도서 장과 같음)", "yeon": 3, "dan": 4, "both": false, "use": true, "r": [350, 252.4, 7.83, 29.5], "f": "E", "uh": 0.73777, "fo": true, "kb": 0.06}, {"no": "1", "zone": "그림책", "name": "터널 위 서가", "area": "그림책, 구멍 3개 뚫린 터널 벽 위", "yeon": 8, "dan": 3, "both": false, "use": true, "r": [868, -12, 138.5, 28], "f": "S", "fd": true, "uh": 1.025, "lift": 4.1833}, {"no": "2", "zone": "그림책", "name": "그림책 벽 서가", "area": "그림책 안쪽 벽 전체(벽난로 포함) · 4~6연 아래 3단은 벽난로", "yeon": 7, "dan": 6, "both": false, "use": true, "r": [1003, 152, 23.5, 138.29], "f": "W", "uh": 1.025, "blk": [{"i": 4, "r0": 0, "r1": 3, "hide": true, "label": "벽난로"}, {"i": 5, "r0": 0, "r1": 3, "hide": true, "label": "벽난로"}, {"i": 6, "r0": 0, "r1": 3, "hide": true, "label": "벽난로"}]}, {"no": "3", "zone": "그림책", "name": "창가 수납칸", "area": "그림책 창문 아래", "yeon": 6, "dan": 1, "both": false, "use": true, "r": [868, 290, 138.5, 23.5], "f": "N", "uh": 1.025}, {"no": "1", "zone": "만화책", "name": "만화책 벽 서가", "area": "만화책, 창문 아래 위쪽 벽", "yeon": 5, "dan": 3, "both": false, "use": true, "r": [868, -94, 138.5, 23.5], "f": "S", "uh": 0.75278}, {"no": "2", "zone": "만화책", "name": "만화책 창가 서가", "area": "만화책, 창문 아래 오른쪽 벽", "yeon": 3, "dan": 3, "both": false, "use": true, "r": [1003, -74, 23.5, 68], "f": "W", "blk": [{"i": 2, "r0": 0, "r1": 2}], "uh": 0.75278}, {"no": "1", "zone": "혜움다움", "name": "500 기술과학", "area": "혜움다움 위쪽 벽, 기둥 왼쪽의 긴 서가(4연)", "yeon": 4, "dan": 4, "both": false, "use": true, "r": [48, 8, 129, 23.5], "f": "S"}, {"no": "2", "zone": "혜움다움", "name": "600 예술", "area": "혜움다움 위쪽 벽, 기둥 오른쪽 서가", "yeon": 2, "dan": 3, "both": false, "use": true, "r": [197, 8, 58.51, 23.5], "f": "S"}, {"no": "3", "zone": "혜움다움", "name": "DVD(비도서자료) ①", "area": "혜움다움 창문 아래, 문 쪽 · 양문형 장 5개(문 열고 찾기) · 1연만 위아래 모두 2칸 · 담긴 자료: DVD 등 비도서자료", "yeon": 5, "dan": 2, "both": false, "use": true, "r": [197, 290, 133, 23.5], "f": "N", "uh": 1.04688, "ro": {"1": {"split": true}}, "xs": {"1": [2]}, "dc": [[0xe8743f, 0xf2cf3c], [0xe8743f, 0xe8743f], [0xf2cf3c, 0xf2cf3c], [0xe8743f, 0xe8743f], [0xf2cf3c, 0xf2cf3c]], "door": {}, "kb": 0.12}, {"no": "4", "zone": "혜움다움", "name": "DVD(비도서자료) ②", "area": "혜움다움 창문 아래, 기둥 지나 스크린 쪽 · 양문형 장 5개(문 열고 찾기) · 담긴 자료: DVD 등 비도서자료", "yeon": 5, "dan": 2, "both": false, "use": true, "r": [31.5, 290, 145.5, 23.5], "f": "N", "uh": 1.04688, "ro": {"1": {"split": true}}, "dc": [[0xe8743f, 0xf2cf3c], [0xf2cf3c, 0xe8743f], [0xe8743f, 0xf2cf3c], [0xf2cf3c, 0xe8743f], [0xe8743f, 0xf2cf3c]], "door": {}, "kb": 0.12}, {"no": "5", "zone": "혜움다움", "name": "복본 서가(칠판 뒤)", "area": "혜움다움 스크린 벽 가운데, 칠판 뒤(칠판 밀고 찾기) · 칸 4개 × 2연 · 담긴 자료: 서가가 부족해 따로 모아 둔 복본", "yeon": 8, "dan": 3, "both": false, "use": true, "r": [8, 55.14, 23.5, 195.71], "f": "E", "lift": 2.4715, "uh": 1.3181, "door": {"type": "slide", "bay": 2}}, {"no": "A", "zone": "혜움다움", "name": "스크린 벽 사물함(창가 쪽)", "area": "혜움다움 스크린 벽, 창가 쪽 끝 열린 칸 4단 + 맨 위 천장까지 붙은 양문형 장 1단(위쪽 장은 문 열고 찾기)", "yeon": 2, "dan": 5, "both": false, "use": true, "r": [8, 250.86, 23.5, 39.14], "f": "E", "uh": 1, "lift": 2.4715, "rh": [0.9886, 0.9886, 0.9886, 0.9886, 1.3903], "ro": {"5": {"merge": true, "name": "위쪽 장"}}, "dc": [0x8e8b4e, 0x8e8b4e], "door": {"from": 4, "whole": true}, "cab": "사물함"}, {"no": "B", "zone": "혜움다움", "name": "스크린 벽 사물함(복도 쪽)", "area": "혜움다움 스크린 벽, 복도 쪽 끝 열린 칸 4단 + 맨 위 천장까지 붙은 양문형 장 1단(위쪽 장은 문 열고 찾기)", "yeon": 2, "dan": 5, "both": false, "use": true, "r": [8, 16, 23.5, 39.14], "f": "E", "uh": 1, "lift": 2.4715, "rh": [0.9886, 0.9886, 0.9886, 0.9886, 1.3903], "ro": {"5": {"merge": true, "name": "위쪽 장"}}, "dc": [0x8e8b4e, 0x8e8b4e], "door": {"from": 4, "whole": true}, "cab": "사물함"}, {"no": "C", "zone": "혜움다움", "name": "스크린 벽 아래 사물함", "area": "혜움다움 스크린 벽 아래, 양문형 장 7개(문 열고 찾기) · 장마다 아래 2칸 · 위 1칸", "yeon": 7, "dan": 2, "both": false, "use": true, "r": [8, 16, 23.5, 274], "f": "E", "uh": 1.0776, "ro": {"1": {"split": true}}, "dc": [0x8e8b4e, 0x8e8b4e, 0x8e8b4e, 0x8e8b4e, 0x8e8b4e, 0x8e8b4e, 0x8e8b4e], "door": {}, "cab": "사물함"}, {"no": "1", "zone": "도서관 복도", "name": "온책읽기 ① (위 열린 칸)", "area": "혜움다움쪽 복도 벽, 문 달린 장 위쪽 열린 칸 · 담긴 자료: 온책읽기 책", "yeon": 9, "dan": 3, "both": false, "use": true, "r": [197, -94, 133, 23.5], "f": "S", "lift": 4.323, "uh": 1.1631}, {"no": "2", "zone": "도서관 복도", "name": "온책읽기 ② (아래 문 달린 장)", "area": "혜움다움쪽 복도 벽 아래, 양문형 장 4개 + 맨 오른쪽 외문 장(문 열고 찾기) · 담긴 자료: 온책읽기 책", "yeon": 5, "dan": 3, "both": false, "use": true, "r": [197, -94, 133, 23.5], "f": "S", "uh": 1.3021, "ro": {"1": {"split": true}, "2": {"split": true}}, "vm": [5], "yw": [2, 2, 2, 2, 1], "dc": [0x8e8b4e, 0x8e8b4e, 0x8e8b4e, 0x8e8b4e, 0x8e8b4e], "door": {"rev": [5]}}, {"no": "3", "zone": "도서관 복도", "name": "온책읽기 ③", "area": "혜움다움쪽 복도, 출입문 쪽 키 큰 장 2칸 — 아래 5단 양문형 + 위 1단 양문형(문 열고 찾기) · 담긴 자료: 온책읽기 책", "yeon": 2, "dan": 6, "both": false, "use": true, "r": [350, -94, 65, 23.5], "f": "S", "lift": 0.4167, "uh": 1.2327, "door": {"b": 5}}, {"no": "1", "zone": "준비실", "name": "교직원용 문학도서", "area": "준비실 안쪽 벽, 냉장고·전자레인지 장 옆 · 아래 양문형 장 3개(5단) + 위 양문형 장 3개(1단), 문 열고 찾기", "yeon": 3, "dan": 6, "both": false, "use": true, "r": [75, -94, 102, 23.5], "f": "S", "uh": 1.3021, "ro": {"6": {"name": "위쪽 장"}}, "door": {"b": 5, "h": true}}, {"no": "A", "zone": "준비실", "name": "전자레인지 장 아래", "area": "준비실 안쪽 벽, 전자레인지 아래 양문형 1단", "yeon": 1, "dan": 1, "both": false, "use": true, "r": [50, -94, 25, 23.5], "f": "S", "uh": 2.6042, "door": {"h": true}, "cab": "사물함"}, {"no": "B", "zone": "준비실", "name": "전자레인지 장 위(위로 여는 문)", "area": "준비실 안쪽 벽, 전자레인지 바로 위 위로 여는 문 1단", "yeon": 1, "dan": 1, "both": false, "use": true, "r": [50, -94, 25, 23.5], "f": "S", "uh": 1.3021, "lift": 4.7605, "dc": [14083042], "door": {"type": "flip", "h": true}, "cab": "사물함"}, {"no": "C", "zone": "준비실", "name": "전자레인지 장 맨 위", "area": "준비실 안쪽 벽, 전자레인지 장 맨 위 양문형 1단", "yeon": 1, "dan": 1, "both": false, "use": true, "r": [50, -94, 25, 23.5], "f": "S", "uh": 1.3021, "lift": 6.5105, "door": {"h": true}, "cab": "사물함"}, {"no": "D", "zone": "준비실", "name": "키 큰 장 아래", "area": "준비실 안쪽 벽, 냉장고 옆 키 큰 양문형 장(아래 길쭉한 칸 2단)", "yeon": 1, "dan": 2, "both": false, "use": true, "r": [29, -94, 21, 23.5], "f": "S", "uh": 3.125, "door": {"h": true}, "cab": "사물함"}, {"no": "E", "zone": "준비실", "name": "키 큰 장 위", "area": "준비실 안쪽 벽, 냉장고 옆 키 큰 장 위 양문형 1단", "yeon": 1, "dan": 1, "both": false, "use": true, "r": [29, -94, 21, 23.5], "f": "S", "lift": 6.5105, "uh": 1.3021, "door": {"h": true}, "cab": "사물함"}, {"no": "F", "zone": "준비실", "name": "냉장고 위 장", "area": "준비실 안쪽 벽, 냉장고 위 양문형 장(안 2단)", "yeon": 1, "dan": 2, "both": false, "use": true, "r": [8, -94, 21, 23.5], "f": "S", "lift": 5.2891, "uh": 1.2614, "door": {"h": true}, "cab": "사물함"}, {"no": "A", "zone": "대출·반납대", "name": "대출·반납대 수납장(출입문 쪽)", "area": "대출·반납대 안쪽, 출입문 쪽 꺾인 곳 양문형 장(1단, 위에 프린터)", "yeon": 1, "dan": 1, "both": false, "use": true, "r": [365, 8, 32, 15], "f": "S", "uh": 2.9688, "bc": 0xcbb89c, "dc": [13351068], "door": {"h": true}, "cab": "캐비넷"}, {"no": "B", "zone": "대출·반납대", "name": "대출·반납대 벽 수납장", "area": "대출·반납대 안쪽, 혜움다움 벽 따라 양문형 장 5개(출입문 쪽부터 1·2연이 첫 장, 3·4연이 둘째 장 …)", "yeon": 10, "dan": 3, "both": false, "use": true, "r": [350, 23.0, 15, 147.4], "f": "E", "uh": 0.9896, "bc": 0xcbb89c, "dc": [0xcbb89c, 0xcbb89c, 0xcbb89c, 0xcbb89c, 0xcbb89c, 0xcbb89c, 0xcbb89c, 0xcbb89c, 0xcbb89c, 0xcbb89c], "door": {"h": true, "pair": true}, "cab": "캐비넷"}].map((o,i)=>({k:'s'+(i+1),both:false,use:true,...o}));
+
+let st;
+try{st=JSON.parse(localStorage.getItem(KEY));}catch(e){}
+if(!st||!Array.isArray(st.shelves)||st.shelves.length!==DEF.length)st={top:true,shelves:DEF.map(o=>({...o,...(o.end?{end:{...o.end}}:{})}))};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}};
+let sel=st.shelves[7].k, target=null;const KIOSK=document.documentElement.classList.contains('kiosk'),hiSet=new Set();
+const sh=k=>st.shelves.find(s=>s.k===k);
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- 3D scene ---------- */
+const box=document.getElementById('three');
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+box.appendChild(renderer.domElement);
+const scene=new THREE.Scene();
+const cam=new THREE.PerspectiveCamera(42,1,0.1,200);
+const ctl=new OrbitControls(cam,renderer.domElement);window._v={cam,ctl,scene,THREE};
+ctl.enableDamping=true;ctl.maxPolarAngle=Math.PI*0.47;ctl.minDistance=2;ctl.maxDistance=40;
+scene.add(new THREE.HemisphereLight(0xffffff,0x8a90a0,1.6));
+const sun=new THREE.DirectionalLight(0xffffff,1.4);sun.position.set(-6,14,10);scene.add(sun);
+const M=(c,o)=>new THREE.MeshStandardMaterial({color:c,roughness:.85,...o});
+function rect(x,y,w,h,hgt,color,base=0,opt){
+  const xc=x+w/2,a0=(xm(x)-CX)*S,a1=(xm(x+w)-CX)*S,b0=(ymx(xc,y)-CY)*S,b1=(ymx(xc,y+h)-CY)*S,a=(a0+a1)/2,b=(b0+b1)/2;
+  const m=new THREE.Mesh(new THREE.BoxGeometry(Math.max(Math.abs(a1-a0),.02),hgt,Math.max(Math.abs(b1-b0),.02)),M(color,opt));
+  m.position.set(a,base+hgt/2,b);scene.add(m);return m;
+}
+// 클릭으로 여닫는 방 문(출입문·복도문·혜움다움 미닫이·창고 문)
+const roomDoors=[],roomDoorPick=[];
+const grab=fn=>{const n=scene.children.length;fn();return scene.children.slice(n);};
+const pivotOf=(px,py)=>{const [X,Z]=P(px,py);return new THREE.Vector3(X,0,Z);};
+const mkPart=(objs,pv,ud)=>{const g=new THREE.Group();g.position.copy(pv);scene.add(g);g.updateMatrixWorld(true);objs.forEach(o=>{o.updateMatrixWorld(true);g.attach(o);});g.userData={cur:0,to:0,bx:pv.x,bz:pv.z,...ud};return g;};
+const regDoor=parts=>{const d={parts,manual:false};roomDoors.push(d);parts.forEach(g=>g.traverse(o=>{if(o.isMesh){o.userData.door=d;roomDoorPick.push(o);}}));return d;};
+// 옮길 수 있는 가구(책상·북카트·북트럭): 만들 때 쓴 물체들을 그룹 하나로 묶음
+const FURN=[];
+// 블라인드: 누를 때마다 올림→중간→내림(처음은 중간). 화면 아래 버튼으로 한 번에도 바꿈
+const BLINDS=[],blindPick=[];
+const regFurn=(id,name,objs)=>{const bb=new THREE.Box3();objs.forEach(o=>{if(!o.isSprite)bb.expandByObject(o);});const c=bb.getCenter(new THREE.Vector3());
+  const g=new THREE.Group();g.position.set(c.x,0,c.z);scene.add(g);g.updateMatrixWorld(true);objs.forEach(o=>{o.updateMatrixWorld(true);g.attach(o);});
+  const fu={id,name,g,x0:c.x,z0:c.z,r0:0};g.traverse(o=>{if(o.isMesh)o.userData.furn=fu;});FURN.push(fu);return fu;};
+const OPEN=1.45; // 약 83°: 옆 문·벽을 넘지 않게 90°보다 조금 덜 열림
+// floors
+[[8,-94,189,94,0xf3ead3],[197,-94,224,94,0xdcdde2],[421,-63.08,68.5,71.08,0xe3efe3],[421,-126,68.5,62.92,0xe3efe3],[8,8,328,305.5,0xedf3ee],[509.5,-94,517,102,0xfbf3c9],[344,8,682.5,305.5,0xfbf3c9]].forEach(f=>rect(f[0],f[1],f[2],f[3],.02,f[4],-.02));
+// 좌식공간(만화책 코너·그림책 마루): 바닥→1층→2층→3층 높이 간격이 모두 같음. 3층 위 창가 수납칸 꼭대기 = 창 아래보다 4cm 낮게
+const PB_ROW=0.328; // 그림책 서가 한 칸 높이(1·2·3번 공통)
+const MARU=0.1773; rect(862,-94,164.5,407.5,MARU,0xdcc08f);
+const STEP=0.1773;
+const bz=(P0,P3,k,n=48)=>{const o=[];for(let i=0;i<=n;i++){const t=i/n,u=1-t;o.push([0,1].map(j=>u*u*u*P0[j]+3*u*u*t*(P0[j]-(j?0:k))+3*u*t*t*(P3[j]+(j?0:k))+t*t*t*P3[j]));}return o;};
+const L2=bz([1026.5,102.7],[862,286-1.2*23.5],95);
+const L3=L2.map((p,i)=>{const a=L2[Math.max(0,i-1)],b=L2[Math.min(L2.length-1,i+1)],tx=b[0]-a[0],ty=b[1]-a[1],l=Math.hypot(tx,ty)||1;let nx=ty/l,ny=-tx/l;if(nx+ny<0){nx=-nx;ny=-ny;}return [Math.max(862,Math.min(1026.5,p[0]+nx*16)),p[1]+ny*16];});
+const POLY3=[...L3,[862,313.5],[1026.5,313.5]],POLY2=[[1026.5,L2[0][1]],...L2,[862,313.5],[1026.5,313.5]];
+const inPoly=(x,y,pg)=>{let c=false;for(let i=0,j=pg.length-1;i<pg.length;j=i++){const [xi,yi]=pg[i],[xj,yj]=pg[j];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)c=!c;}return c;};
+const baseAt=(x,y)=>{if(x<860)return 0;if(y==null)return MARU;return MARU+(inPoly(x,y,POLY2)?STEP:0)+(inPoly(x,y,POLY3)?STEP:0);};
+for(const [pg,lv] of [[POLY2,1],[POLY3,2]]){const sh=new THREE.Shape();
+  pg.forEach((q,i)=>{const [X,Z]=P(q[0],q[1]);i?sh.lineTo(X,Z):sh.moveTo(X,Z);});
+  const m=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:STEP,bevelEnabled:false}),M(lv===1?0xd2b383:0xc8a676));
+  m.rotation.x=Math.PI/2;m.position.y=MARU+STEP*lv;scene.add(m);}
+// 땅콩 모양 낮은 책상(그림책 마루·만화책 코너)
+const peanut=(cx,cy,L,W,ang,col,asym=0)=>{const lv=baseAt(cx,cy),top=lv+.36,ca=Math.cos(ang),sa=Math.sin(ang),k=.42,raw=[],[X0,Z0]=P(cx,cy);
+  for(let i=0;i<96;i++){const t=i/96*Math.PI*2;raw.push([Math.cos(t),Math.sin(t)*(1+k*Math.cos(2*t))*(1+asym*Math.cos(t))]);}
+  const mx=Math.max(...raw.map(q=>Math.abs(q[1]))),W2=(lx,ly)=>[X0+(lx*ca-ly*sa)*S,Z0+(lx*sa+ly*ca)*S];
+  const sh=new THREE.Shape();raw.forEach(([u,v],i)=>{const [X,Z]=W2(u*L/2,v/mx*W/2);i?sh.lineTo(X,Z):sh.moveTo(X,Z);});
+  const slab=(d,y,c)=>{const m=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:d,bevelEnabled:false}),M(c));m.rotation.x=Math.PI/2;m.position.y=y;scene.add(m);};
+  slab(.006,top,col);slab(.024,top-.006,0xeceae4);
+  for(const sx of [-1,1])for(const sy of [-1,1]){const [X,Z]=W2(sx*L*.3,sy*W*.2*(1+asym*sx)),h=top-.03-lv,g=new THREE.Mesh(new THREE.BoxGeometry(.03,h,.03),M(0x9aa0a8));g.position.set(X,lv+h/2,Z);scene.add(g);}};
+regFurn('desk-green','초록 땅콩 책상',grab(()=>peanut(975,240,70,35,Math.PI/2,0xa6dc5a)));
+regFurn('desk-orange','주황 땅콩 책상',grab(()=>peanut(922,108,70,35,0,0xf29a72)));
+regFurn('desk-yellow','연노랑 땅콩 책상',grab(()=>peanut(938.4,-44.2,70,35,0,0xece98c)));
+// walls (low, so the room stays visible) and windows
+const WH=1.15,CEIL=2.6,DH=2.1/1.34,PD=.45/S,ND=()=>yr(ym(-94)+PD)+94;
+const PC=0xa9d8f2;
+const WALL=0xf3ecd8;
+[[-12,-114,20,46],[-12,-20,20,353.5],[-12,-114,433,20],[489.5,-114,207.5,20],[848,-114,20,20],[1006.5,-114,40,20],[1026.5,-114,20,40],[1026.5,-6,20,339.5],
+ [-12,313.5,43.5,20],[177,313.5,20,20],[330,313.5,20,20],[489.5,313.5,20,20],[668.75,313.5,20,20],[848,313.5,20,20],[1006.5,313.5,40,20],
+ [8,-12,247.51,20],[330,-12,20,182.4],[177,-94,20,41]]
+ .forEach(w=>rect(w[0],w[1],w[2],w[3],CEIL,WALL));
+const winH=[[712.52,824.23],[888.67,996.16]],winS=[[45.79,159.21],[212.88,314.12],[376,472.84],[528.52,649.73],[707.77,828.98],[884.54,996.16]];
+// 창문: 창 아래 벽(창턱 1.0m, 만화책 서가 높이) + 창틀. n=미닫이 묶음 수(묶음마다 2단 × 2짝, 레일 2줄, 누르면 옆으로 밀림, 좌우 고정 틀 없음, 세로 창은 보이는 길이 기준으로 똑같이 나눔), fixed=열리지 않는 2×2 통창
+const FRC=0xe2e6ec,GLC=0x9bd5ee,GLO={transparent:true,opacity:.35,depthWrite:false};
+const win=(x,y,w,h,sl=1.0,n=2,fixed=false,ins=1)=>{rect(x,y,w,h,sl,0xe9e4d4);const v=h>w;rect(v?x-2:x,v?y:y-2,v?w+4:w,v?h:h+4,.04,0xb98a55,sl-.02);
+  const c=v?x+w/2:y+h/2,A0=v?ym(y):x,A1=v?ym(y+h):x+w,TOP=CEIL-.02,MID=(sl+TOP)/2;
+  const B=(a0,a1,d0,d1,hg,base,col,opt)=>v?rect(c+d0,yr(a0),d1-d0,yr(a1)-yr(a0),hg,col,base,opt):rect(a0,c+d0,a1-a0,d1-d0,hg,col,base,opt);
+  const pv=a=>v?pivotOf(c,yr(a)):pivotOf(a,c);
+  B(A0,A1,-2.4,2.4,.05,MID-.025,FRC);B(A0,A1,-2.4,2.4,.04,TOP-.04,FRC);
+  // 롤 블라인드(방 안쪽, 중간 단계는 창 가운데 가로 틀까지 내려온 연두빛 줄무늬 블라인드)
+  {const nb=fixed?1:n,bw=(A1-A0)/nb,d0=ins>0?10.6:-11.8,BB=TOP-.1,BL=MID;for(let u=0;u<nb;u++){const b0=A0+u*bw+.4,b1=A0+(u+1)*bw-.4;
+    const bxm=B(b0,b1,d0-.3,d0+1.5,.1,BB,0xeceee8);
+    const ms=grab(()=>{B(b0+.3,b1-.3,d0+.3,d0+.6,BB-BL,BL,0xd5dab0,{transparent:true,opacity:.9});
+      for(let yy=BL+.06;yy<BB-.04;yy+=.13)B(b0+.3,b1-.3,d0+.2,d0+.7,.045,yy,0xbfc596);B(b0+.3,b1-.3,d0+.1,d0+.8,.03,BL,0xa9b07c);});
+    const pv=v?pivotOf(c+d0,(yr(b0)+yr(b1))/2):pivotOf((b0+b1)/2,c+d0),g=new THREE.Group();g.position.set(pv.x,BB,pv.z);scene.add(g);g.updateMatrixWorld(true);ms.forEach(o=>{o.updateMatrixWorld(true);g.attach(o);});
+    const L=BB-BL,bl={g,st:1,cur:1,to:1,sc:[.08/L,1,(BB-sl-.03)/L]};BLINDS.push(bl);[...ms,bxm].forEach(o=>{o.userData.blind=bl;blindPick.push(o);});}}
+  if(fixed){B(A0,A1,-.3,.3,TOP-sl,sl,GLC,GLO);B((A0+A1)/2-.6,(A0+A1)/2+.6,-1.2,1.2,TOP-sl,sl,FRC);return;}
+  const uw=(A1-A0)/n;for(let u=0;u<n;u++){const u0=A0+u*uw,u1=u0+uw,um=(u0+u1)/2;if(u)B(u0-.8,u0+.8,-2.4,2.4,TOP-sl,sl,FRC);
+   [[sl,MID],[MID,TOP]].forEach(([b0,b1])=>[[u0+(u?.8:0),um+.6,-1.2,1],[um-.6,u1-(u<n-1?.8:0),1.2,-1]].forEach(([a0,a1,dz,dir])=>{
+     const objs=grab(()=>{B(a0,a0+1.2,dz-.6,dz+.6,b1-b0,b0,FRC);B(a1-1.2,a1,dz-.6,dz+.6,b1-b0,b0,FRC);B(a0,a1,dz-.6,dz+.6,.035,b0,FRC);B(a0,a1,dz-.6,dz+.6,.035,b1-.035,FRC);
+       B(a0+1.2,a1-1.2,dz-.2,dz+.2,b1-b0-.07,b0+.035,GLC,GLO);});
+     const p0=pv(a0),p1=pv(a0+dir*(a1-a0-2.4));regDoor([mkPart(objs,p0,{ax:'t',dx:p1.x-p0.x,dz:p1.z-p0.z})]);}));}};
+winH.forEach(([a,b])=>win(a,-114,b-a,20,1,2,false,1));winS.forEach(([a,b],k)=>win(a,313.5,b-a,20,1,2,k===winS.length-1,-1));win(1026.5,-62.25,20,44.5,1,1,false,-1);win(-12,-66.25,20,44.5,1,1,false,1);[[697,-114,15.52,20],[824.23,-114,23.77,20],[868,-114,20.67,20],[996.16,-114,10.34,20],[996.16,313.5,10.34,20],[1026.5,-74,20,11.75],[1026.5,-17.75,20,11.75],[-12,-68,20,1.75],[-12,-21.75,20,1.75]].forEach(w=>rect(w[0],w[1],w[2],w[3],CEIL,WALL));
+rect(1006.5,-94,20,20,CEIL-MARU,PC,MARU);rect(1006.5,290.29,20,23.21,CEIL-MARU,PC,MARU);rect(668.75,-94,20,26,CEIL,PC);
+// furniture
+{const TW=0xe6c48f,LEG=0xf6f6f4,CH=0xd8ab72,CHD=0xc69760;
+// 혜움다움 책상 6개(3열×2줄)·의자: 실제 크기에 맞춰 1.15배, 의자는 책상 밑으로 밀어 넣음.
+// 스크린(서쪽 벽) 앞은 넓게 비우고, 뒤쪽(동쪽 벽) 쪽은 좁게 붙임
+{const K=1.15,TWd=40*K,TL=82*K,CW=12*K,CD=14*K,IN=5*K;
+[103,183,263].forEach(x=>/* 두 줄을 동그란 탁자(y=153) 중심선에 맞춰 위아래 대칭, 가운데 통로 약 46cm */[153-9-TL,153+9].forEach(y=>{rect(x,y,TWd,TL,.05,TW,.68);rect(x+2,y+TL*.37,TWd-4,TL*.27,.07,0xd2ad78,.61);
+  [[x+2,y+3],[x+TWd-5,y+3],[x+2,y+TL-6],[x+TWd-5,y+TL-6]].forEach(([lx,ly])=>rect(lx,ly,3,3,.68,LEG));
+  [x-CW+IN,x+TWd-IN].forEach((cx,si)=>[0,1,2].forEach(k=>{const cy=y+(k+.5)*TL/3-CD/2;
+    rect(cx,cy,CW,CD,.04,CH,.4*K*.95);[[1,1],[1,CD-2.5],[CW-2.5,1],[CW-2.5,CD-2.5]].forEach(([u,v])=>rect(cx+u,cy+v,1.5,1.5,.4*K*.95,CHD));
+    rect(si?cx+CW-1.5:cx,cy+.5,1.5,CD-1,.42*K,CH,.44*K);}));}));}
+}
+// 혜움다움 수업용 PC(4번 창가 수납장 상판의 스크린 벽 쪽 끝): 상판 위 모니터, 앞에 이동식 책상(키보드), 옆에 창가와 같은 높은 의자
+{const TOPY=1.0,DK=0x1b1b1b;regFurn('monitor','수업용 PC 모니터',grab(()=>{const ms=grab(()=>{rect(56,301,10,6,.015,DK,TOPY);rect(60,303.5,2,1.6,.17,DK,TOPY+.015);rect(50.5,301.2,21,1.4,.32,0x111111,TOPY+.13);rect(51,300.9,20,.3,.29,0x2a2f38,TOPY+.145);});
+  const g=mkPart(ms,pivotOf(61,303.5),{});g.rotation.y=Math.PI/4;const [nx,nz]=P(51,304.5);g.position.x=nx;g.position.z=nz;})); // 의자에 앉아 보기 좋게 서쪽(의자 쪽)·창 쪽으로 옮김 // 모니터: 의자 쪽으로 45° 돌림
+ regFurn('pc-desk','수업용 PC 이동식 책상',grab(()=>{const WT=0xe9dcc3,FR=0xf2f2ef,x0=50,y0=271.5,W=23.5,D=16;
+   rect(x0,y0,W,D,.025,WT,.965);
+   [x0+2,x0+W-3.2].forEach(px=>{rect(px,y0+D/2-.6,1.2,1.2,.915,FR,.05);rect(px+.2,y0+D/2+1,0.8,0.8,.6,FR,.05);rect(px-.5,y0-2,2.2,D+4,.03,FR,.05);
+     [y0-1.5,y0+D+.5].forEach(wy=>rect(px+.1,wy,1,1,.05,0x222222,0));});
+   rect(x0+2,y0+D/2-.4,W-5.2,.8,.03,FR,.5);rect(x0+3,y0+D/2-1.8,W-6,.6,.025,FR,.94);
+   rect(x0+3,y0+6,17,6,.02,DK,.99);}));
+ regFurn('pc-chair','수업용 PC 의자',grab(()=>{const K=1.1,cx=33.5,y=272;[[cx,y],[cx+13,y],[cx,y+13],[cx+13,y+13]].forEach(([lx,ly])=>rect(lx,ly,1,1,.62*K,0xf4f4f4));
+   rect(cx,y+1,14,1,.03,0xf4f4f4,.2*K);rect(cx,y+13,14,1,.03,0xf4f4f4,.2*K);rect(cx,y,14,14,.06,0xb8bec8,.62*K);rect(cx+1,y-1,12,1.6,.38,0xd9b98c,.62*K+.04);}));
+}
+// 혜움다움 스크린 벽 정가운데 동그란 탁자(원목 상판 지름 80cm, 회색 기둥·둥근 받침)
+regFurn('round-table','혜움다움 동그란 탁자',grab(()=>{const [X,Z]=P(31.5+.4/S+.5,153),cyl=(r,h,y,c)=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,40),M(c));m.position.set(X,y+h/2,Z);scene.add(m);};
+  cyl(.275,.025,0,0x5f6368);cyl(.06,.66,.025,0x6b6f75);cyl(.4,.035,.685,0xd4a373);}));
+// 일반도서 1번 옆 벽 끝(출입문 쪽 기둥, 남쪽 면): 에어컨 조절기 3개 + 전등 스위치 3개
+{const Y=16,W0=0xf4f2ee,SC=0xcfe6f2,DT=0x8a8f96;
+ [491,497.25,503.5].forEach(x=>{rect(x,Y,5.2,.6,.13,W0,1.42);rect(x+.5,Y+.5,4.2,.2,.055,SC,1.485);rect(x+.8,Y+.5,3.6,.2,.025,DT,1.44);});
+ [[491.6,4.3,[[0,1]]],[496.1,6.6,[[0,1],[3.3,1]]],[502.9,6.5,[[0,1],[3.3,1]]]].forEach(([x,w,cols])=>{rect(x,Y,w,.5,.16,0xf7f7f5,1.2);
+   cols.forEach(([dx])=>{const bw=(w-1.2)/cols.length;[0,1].forEach(k=>rect(x+.6+dx*(w-1.2)/6.6,Y+.4,bw-.3,.25,.065,0xffffff,1.215+k*.07));});});}
+// 검색 PC와 11번 사이 창가 기둥(북쪽 면): 벽시계 + 바닥에 공기청정기
+{const [X,Z]=P(499.5,285.6),cyl=(r,d,c,y,dz=0)=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,d,40),M(c));m.rotation.x=Math.PI/2;m.position.set(X,y,Z-d/2-dz);scene.add(m);return m;};
+ cyl(.155,.035,0xe6d8b8,2.1);cyl(.14,.04,0xffffff,2.1);
+ for(let h=0;h<12;h++){const a=h/12*Math.PI*2,m=new THREE.Mesh(new THREE.BoxGeometry(.012,.022,.004),M(0x222222));m.position.set(X+Math.sin(a)*.115,2.1+Math.cos(a)*.115,Z-.042);m.rotation.z=-a;scene.add(m);}
+ [[.075,.012,-1.1],[.11,.008,2.6]].forEach(([l,w,a])=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,l,.004),M(0x1b1b1b));m.position.set(X+Math.sin(a)*l/2,2.1+Math.cos(a)*l/2,Z-.046);m.rotation.z=-a;scene.add(m);});}
+regFurn('air-purifier','공기청정기',grab(()=>{const x0=492.5,y1=285.5,D=12.5,y0=y1-D,K=0x1d1d1f;
+  rect(x0,y0,14,D,.96,0xf6f6f4,0);rect(x0-.2,y0-.2,14.4,D+.2,.07,K,.96);rect(x0+1,y0+1,12,D-1.5,.012,0x3a3a3c,1.03);
+  rect(x0+6.2,y0-.25,1.6,.4,.78,K,.02);rect(x0+2.2,y0-.25,9.6,.4,.13,K,.8);rect(x0+5.4,y0-.35,3.2,.2,.03,0x3b6ee8,.88);}));
+// 신착도서 구역: 바닥 색 그대로, 점선 없이 이름표만
+areaLabel('신착도서',396,262,.25,1.5);
+// 대출·반납대 + 사서 업무 공간
+{const WD=0xd8c19e,CAB=0xcbb89c,DK=0x161616;
+ const tplane=(t,bg,fg,wpx,hm,x,y,yc,ry,fs=60,padCh=null)=>{const c=document.createElement('canvas');c.width=1024;c.height=Math.round(1024*hm/(wpx*S));const g=c.getContext('2d');
+   if(bg){g.fillStyle=bg;g.beginPath();g.roundRect(0,0,c.width,c.height,c.height/2);g.fill();}
+   g.fillStyle=fg;g.font=`800 ${Math.round(c.height*fs/100)}px Pretendard, "Noto Sans KR", sans-serif`;g.textBaseline='middle';if(padCh!=null){g.textAlign='left';g.fillText(t,padCh*g.measureText('N').width,c.height/2);}else{g.textAlign='center';g.fillText(t,c.width/2,c.height/2);}
+   const tx=new THREE.CanvasTexture(c);tx.colorSpace=THREE.SRGBColorSpace;const m=new THREE.Mesh(new THREE.PlaneGeometry(wpx*S,hm),new THREE.MeshBasicMaterial({map:tx,transparent:true}));
+   const [a,b]=P(x,y);m.position.set(a,yc,b);m.rotation.y=ry;scene.add(m);};
+ // 벽면 수납장: 모두 같은 폭(양문형 32px). 출입문 쪽 장이 모서리를 차지하고, 벽 따라 5개
+ rect(350,8,15,15,1.05,CAB);
+ rect(369,9.5,22,12,.32,0xeeeeee,1.06);rect(369,9.5,22,12,.04,0x9aa0a8,1.38);
+ // 혜움다움 벽 간판
+ tplane('함박꽃 북토리','#e2735a','#ffffff',64,.24,350.6,92,1.95,Math.PI/2,62);
+ tplane('UNAM ELEMENTARY SCHOOL','#f3e7a6','#5a3a3a',40,.08,350.6,104,1.79,Math.PI/2,58);
+ // 사서 쪽(북쪽) - 높은 INFORMATION 패널 + 업무 책상(아래는 뚫림, 양 끝 옆판만)
+ const fy=y=>8+(y-8)*162.4/182,rectF=(x,y,w,h,...r)=>{const a=fy(y),b=fy(y+h);return rect(x,a,w,b-a,...r);};
+ const elev=(x,y,w,h,hgt,r,c)=>{const [a0,b0]=P(x,y),[a1,b1]=P(x+w,y+h),Lz=b1-b0,T=a1-a0,sh=new THREE.Shape();sh.moveTo(0,0);sh.lineTo(Lz,0);sh.lineTo(Lz,hgt-r);sh.quadraticCurveTo(Lz,hgt,Lz-r,hgt);sh.lineTo(r,hgt);sh.quadraticCurveTo(0,hgt,0,hgt-r);sh.lineTo(0,0);const m=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:T,bevelEnabled:false,curveSegments:12}),M(c));m.rotation.y=-Math.PI/2;m.position.set(a1,0,b0);scene.add(m);return m;};elev(417,fy(8),4,fy(102)-fy(8),1.05,.1,WD);rectF(397,8,20,94,.04,WD,.72);rectF(397,8,20,2,.72,WD);rectF(397,100,20,2,.72,WD);rectF(404,10,13,1,.4,WD,.3);
+ rectF(399,84,12,15,.62,0xf4f4f4);[.18,.34,.5].forEach(h=>rectF(398.7,88,.3,6,.02,0x9aa0a8,h));
+ tplane('INFORMATION',null,'#1d1d1d',40,.09,421.3,fy(102)-22,.95,Math.PI/2,80,.6);
+ rectF(413.5,30,2.5,18,.36,DK,.84);rectF(413.5,49,2.5,16,.36,DK,.84);rectF(412.5,38,4,4,.08,0x333333,.76);rectF(402,34,6,12,.03,0x222222,.76);
+ // 학생 쪽(남쪽) - 낮은 대출·반납 카운터(아래 뚫림): 사서·학생 모니터 등 맞대기 → 마우스 자리 → 끝에 이동형 서랍+프린터(끝선 맞춤) → 앞에 북카트(대출증 보관)
+ rectF(397,102,20,70,.04,WD,.72);rectF(417,102,4,70,.76,WD);rectF(397,170,20,2,.72,WD);rectF(404,104,12,1,.35,WD,.35);
+ const MY=150;rectF(404,MY-9,2.5,18,.34,DK,.76);rectF(402,MY-3,4,6,.03,0x222222,.76);
+ rectF(410,MY-6,2.5,12,.58,DK,.76);rectF(412.6,MY-5,.3,10,.52,0xd7ecff,.79);rectF(409,MY-3,5,6,.03,0x222222,.76);
+ rectF(400,173,19,17,.62,0xf4f4f4);[.2,.38,.54].forEach(h=>rectF(399.7,176,.3,11,.02,0x9aa0a8,h));
+ rectF(400,173,19,17,.3,0xbfc3c9,.62);rectF(400,173,19,17,.02,0x8e939a,.92);
+ regFurn('cart-card','대출증 보관함 북카트',grab(()=>{// 이동식 북카트(앞=학생 쪽): 뒤판+옆판 원목, 칸 3개(맨 위는 비스듬한 통), 뒤쪽 빨간 손잡이 프레임+바퀴 / 맨 위에 대출증 보관함
+  const BC=0xc99a5a,RD=0xc0392b,x0=422,y0=173,W=16;
+  rectF(x0,y0,1.2,W,1.08,BC,.16);rectF(x0,y0,11,1,1.08,BC,.16);rectF(x0,y0+W-1,11,1,1.08,BC,.16);
+  [[.16,11],[.62,9],[.92,7]].forEach(([h,d])=>rectF(x0+1.2,y0+1,d,W-2,.03,BC,h));rectF(x0+7.5,y0+1,1,W-2,.16,BC,.92);
+  rectF(x0-2,y0-.5,1.2,1.2,.95,RD,.1);rectF(x0-2,y0+W-.7,1.2,1.2,.95,RD,.1);rectF(x0-2,y0-.5,1.2,W+.2,.05,RD,1.0);
+  [[x0-4,y0-2],[x0-4,y0+W+.8],[x0+9,y0-1],[x0+9,y0+W]].forEach(([cx,cy])=>{rectF(cx,cy,2,1.2,.04,RD,.1);rectF(cx,cy,1.6,1.2,.1,0x222222,0);});
+  rectF(x0+1.5,y0+2,5,12,.12,0xdbe9f5,1.08,{transparent:true,opacity:.6});rectF(x0+2,y0+2,5,12,.12,0xdbe9f5,.65,{transparent:true,opacity:.6});
+  areaLabel('대출증 보관함',x0+6,y0+W/2,1.55,1.0);}));
+ // 의자(사서용)
+ [[378,36],[378,132]].forEach(([cx,cy])=>{rectF(cx+6,cy+6,2,2,.42,0x333333);rectF(cx,cy,14,14,.07,0x1e4a44,.42);rectF(cx-1,cy+1,3,12,.5,0x1b1b1b,.5);});
+}
+rect(31.5,288,298.5,27.5,.07,0xf2efe8,0.93);{const OL=0x8e8b4e,SEAM=0x5c5a33;
+ }rect(177,286,20,31.5,CEIL,PC);rect(177,-12,20,28,CEIL,PC);{const HT=6.5*U+.1+.45;rect(8,290,23.5,23.5,CEIL,PC);rect(8,-12,20,28,CEIL,PC);}
+[[31.5,45.79],[159.21,177],[197,212.88],[314.12,330],[350,376],[472.84,489.5],[509.5,528.52],[649.73,668.75],[688.75,707.77],[828.98,848],[868,884.54]].forEach(([a,b])=>rect(a,313.5,b-a,20,CEIL,WALL));rect(509.5,288,338.5,27.5,.07,0xd9a868,0.93);[[509.5,159.25],[688.75,159.25],[197,133],[31.5,145.5]].forEach(([x,w])=>rect(x,313.5-.45/S,w,.45/S,.04,0xf7f7f5,0.89)); // 창가 장 위~상판 사이 흰 판
+[[509.5,4,[]],[688.75,5,[]]].forEach(([x0,n,cs])=>{for(let k=0;k<n;k++){const cx=x0+159.25*(k+.5)/n-7,y=271;const K=1.1;/* 바 테이블 1.0m에 맞춘 높은 의자 */[[cx,y],[cx+13,y],[cx,y+13],[cx+13,y+13]].forEach(([lx,ly])=>rect(lx,ly,1,1,.62*K,0xf4f4f4));rect(cx,y+1,14,1,.03,0xf4f4f4,.2*K);rect(cx,y+13,14,1,.03,0xf4f4f4,.2*K);rect(cx,y,14,14,.06,0xb8bec8,.62*K);rect(cx+1,y-1,12,1.6,.38,0xd9b98c,.62*K+.04);}});rect(848,286,20,31.5,CEIL,PC);rect(848,-94,20,26,CEIL,PC);rect(848,-12,20,28,CEIL,PC);rect(489.5,286,20,31.5,CEIL,PC);rect(668.75,286,20,31.5,CEIL,PC);
+
+// 도서 반납함: 밝은 원목 상자(폭 45·깊이 40·높이 85cm), 위 뚜껑, 앞면 위 투입구 띠, 아래 잠금 문(열리지 않음)
+{const F0=ym(-94),F1=F0+.45/S,X0=421.2,D=.355/S,XF=X0+D,BW=0xe6c48f,BE=0xd6b07a,W0=F0+.4,W1=F1-.4,YC=yr((F0+F1)/2);
+ rectM(X0+.6,W0+.6,D-1.2,W1-.6,.035,0x9c7b52);                         // 받침
+ rectM(X0,W0,D,W1,.78,BW,.035);                                         // 몸체
+ rectM(X0-.2,W0-.5,D+1.2,W1+.5,.035,BW,.815);rectM(X0-.2,W0-.5,D+1.2,W1+.5,.004,BE,.85); // 뚜껑(앞으로 살짝 튀어나옴)
+ rectM(XF-.35,W0+.9,.5,W1-.9,.17,BE,.62);                                // 투입구 띠(살짝 들어간 판)
+ rectM(XF-.3,W0+1.2,.45,W1-1.2,.014,0x4a3a28,.79);                       // 투입구 틈
+ rectM(XF,W0+.5,.55,W1-.5,.56,BW,.05);                                   // 잠금 문(앞으로 살짝)
+ rectM(XF+.4,W0+.5,.3,W0+1,.56,BE,.05);                                  // 문 경첩 쪽 틈 선
+ {const [a,b]=P(XF+.6,yr(W1-2.6));const k=new THREE.Mesh(new THREE.CylinderGeometry(.012,.012,.01,16),M(0xb9bcc0));k.rotation.z=Math.PI/2;k.position.set(a,.42,b);scene.add(k);} // 열쇠 구멍
+ areaLabel('도서 반납함',428,YC,1.2,1.0);}
+{const FX=1014.75-PD/2-.35;rect(FX,211.14,1026.5-FX,59.14,3*PB_ROW,0xfafafa,MARU+2*STEP);rect(FX-.3,222.4,6,36.3,.56,0x2a2a2a,MARU+2*STEP+.06);rect(FX-.3,222.4,6,36.3,.06,0xf6f5f1,MARU+2*STEP);}
+{const b=P(0,2)[1],L=(xm(1006.5)-xm(868))*S,Hh=2.5-3*PB_ROW-MARU,D=28*S,x0=P(868,0)[0],w=L/3,cols=[0xf2c94c,0xf08a2e,0x2f4a9a];
+ for(let k=0;k<3;k++){const sh=new THREE.Shape();sh.moveTo(0,0);sh.lineTo(w,0);sh.lineTo(w,Hh);sh.lineTo(0,Hh);sh.lineTo(0,0);
+  const cx=w/2,cy=Hh/2,rr=Math.min(w,Hh)*.38,hole=new THREE.Path(),n=k===1?8:40;
+  for(let i=0;i<=n;i++){const an=-(i/n)*Math.PI*2+(k===1?Math.PI/8:0),px=cx+rr*Math.cos(an),py=cy+rr*Math.sin(an);i?hole.lineTo(px,py):hole.moveTo(px,py);}
+  sh.holes.push(hole);
+  const m=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:D,bevelEnabled:false}),M(cols[k]));m.position.set(x0+k*w,MARU,b-D/2);scene.add(m);}}
+rect(1006.5,-12,20,28,CEIL-MARU,PC,MARU);{const y0=(6.5*U+.1)*2.6/2.63,y1=CEIL;rect(8,55.14,17.62,195.71,y1-y0,0xf7f7f5,y0);
+}
+rect(330,-94,20,yr(ym(-94)+.35/S)+94,CEIL,PC);
+const pc=rect(434.5,290,55,23.5,.05,0xdcc7a3,0.95);rect(451.5,296,22,3,.4,0x23408e,1.0);
+// 빈 북카트(대출증 보관함 북카트와 같은 모양, 대출증 없음): 뒤쪽을 벽·기둥에 붙이고 앞이 나무 기둥 쪽을 직각으로 봄
+const emptyCart=(px,py,dir)=>{const BC=0xc99a5a,RD=0xc0392b,W=16,[OX,OZ]=P(px,py),f={E:[1,0],W:[-1,0],S:[0,1],N:[0,-1]}[dir],l=[-f[1],f[0]],lv=baseAt(px+f[0]*10,py+f[1]*10);
+  const bx=(u0,v0,du,dv,h,c,b=0)=>{const uc=u0+du/2+4.3,vc=v0+dv/2-W/2,alongX=f[0]!==0,g=new THREE.Mesh(new THREE.BoxGeometry((alongX?du:dv)*S,h,(alongX?dv:du)*S),M(c));
+    g.position.set(OX+(uc*f[0]+vc*l[0])*S,lv+b+h/2,OZ+(uc*f[1]+vc*l[1])*S);scene.add(g);};
+  bx(0,0,1.2,W,1.08,BC,.16);bx(0,0,11,1,1.08,BC,.16);bx(0,W-1,11,1,1.08,BC,.16);
+  [[.16,11],[.62,9],[.92,7]].forEach(([h,d])=>bx(1.2,1,d,W-2,.03,BC,h));bx(7.5,1,1,W-2,.16,BC,.92);
+  bx(-2,-.5,1.2,1.2,.95,RD,.1);bx(-2,W-.7,1.2,1.2,.95,RD,.1);bx(-2,-.5,1.2,W+.2,.05,RD,1.0);
+  [[-4,-2],[-4,W+.8],[9,-1],[9,W]].forEach(([u,v])=>{bx(u,v,2,1.2,.04,RD,.1);bx(u,v,1.6,1.2,.1,0x222222,0);});};
+regFurn('cart-1','북카트(그림책 2번 옆)',grab(()=>emptyCart(1026.5,143,'W')));
+regFurn('cart-2','북카트(열람실 기둥)',grab(()=>emptyCart(678.75,-68,'S')));
+regFurn('cart-3','북카트(그림책 1번 쪽 기둥)',grab(()=>emptyCart(848,2,'W')));
+// 단면 북트럭(빨간 프레임 + 원목 옆판, 3단 칸이 뒤로 살짝 기울고 뒤쪽에 빨간 막이판, 가운데 판 없음). 몸체 길이 0.71m(1.2칸), 손잡이 포함 약 0.84m
+const bookTruck=(px,py,face='S')=>{const lv=baseAt(px,py),[OX,OZ]=P(px,py),BL=.71,BD=.38,WD=0xd9b48a,RD=0xc62828;
+  const g=new THREE.Group();g.position.set(OX,lv,OZ);g.rotation.y={S:0,N:Math.PI,E:Math.PI/2,W:-Math.PI/2}[face];scene.add(g);
+  const bx=(a,b,c,w,h,d,col,rx=0)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),M(col));m.position.set(a,b,c);m.rotation.x=rx;g.add(m);return m;};
+  const cy=(a,b,c,r,h,col,rz=0,rx=0)=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,12),M(col));m.position.set(a,b,c);m.rotation.z=rz;m.rotation.x=rx;g.add(m);};
+  for(const sx of [-1,1]){bx(sx*(BL/2-.01),.6,0,.02,.96,BD,WD);
+    for(const sz of [-1,1]){cy(sx*(BL/2+.015),.53,sz*(BD/2-.03),.012,.82,RD);cy(sx*(BL/2+.015),.065,sz*(BD/2-.03),.025,.05,0x777777,Math.PI/2,0);cy(sx*(BL/2+.015),.035,sz*(BD/2-.03),.035,.03,0x555555,0,Math.PI/2);}
+    cy(sx*(BL/2+.045),.94,0,.014,BD-.06,RD,0,Math.PI/2);cy(sx*(BL/2+.03),.94,-(BD/2-.03),.014,.03,RD,Math.PI/2);cy(sx*(BL/2+.03),.94,(BD/2-.03),.014,.03,RD,Math.PI/2);}
+  for(const sz of [-1,1]){cy(0,.15,sz*(BD/2-.03),.012,BL+.03,RD,Math.PI/2);}
+  for(const h of [.2,.52,.84]){bx(0,h,0,BL-.04,.015,BD-.02,WD,-.1);bx(0,h+.07,-(BD/2-.006),BL-.04,.14,.01,RD);}};
+regFurn('truck-1','북트럭(출입문)',grab(()=>bookTruck(472.25,16.5,'S')));
+regFurn('truck-2','북트럭(그림책 5번 옆 기둥)',grab(()=>bookTruck(854.5,269.8,'W')));
+// tree pillar with round sofa
+{const [a,b]=P(678.75,4);
+ const sofa=new THREE.Mesh(new THREE.CylinderGeometry(.72,.72,.42,40),M(0x9ccc65));sofa.position.set(a,.21,b);scene.add(sofa);
+ const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.36,.36,CEIL,32),M(0xc99a63));trunk.position.set(a,CEIL/2,b);scene.add(trunk);
+ const cap=new THREE.Mesh(new THREE.CylinderGeometry(.62,.62,.22,40),M(0xd8b07e));cap.position.set(a,CEIL-.11,b);scene.add(cap);
+ for(let i=0;i<10;i++){const an=i/10*Math.PI*2,lf=new THREE.Mesh(new THREE.BoxGeometry(.1,.5,.12),M(0x3aa64a));lf.position.set(a+.42*Math.cos(an),CEIL-.41,b+.42*Math.sin(an));lf.rotation.y=-an;scene.add(lf);}}
+// text sprites
+function sprite(text,{bg='#23408e',fg='#fff',w=256,h=128,fs=56,round=true}={}){
+  const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');
+  g.fillStyle=bg;g.beginPath();g.roundRect(4,4,w-8,h-8,round===true?h/2-4:16);g.fill();
+  g.fillStyle=fg;g.font=`900 ${fs}px Pretendard, "Noto Sans KR", sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(text,w/2,h/2+3);
+  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;
+  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,depthTest:false,transparent:true,sizeAttenuation:false}));s.renderOrder=10;return s;
+}
+function areaLabel(t,x,y,hgt=.25,scale=1.6){const s=sprite(t,{bg:'rgba(255,255,255,.82)',fg:'#2d3a5c',w:512,h:112,fs:52});s.userData.t=t;const [a,b]=P(x,y);s.position.set(a,hgt,b);s.scale.set(scale*.1,scale*.1*112/512,1);scene.add(s);if(scale<=1.1)minorLabels.push(s);}
+areaLabel('혜움다움',176,155,.25,1.5);areaLabel('그림책',945,140,.45,1.5);areaLabel('대출·반납대',417,104,1.3,1.5);
+{
+ // 유리문: 얇은 스테인리스 틀 + 유리 2짝
+ const door=(x,y,w,h,name,lx,ly,sc=1.1,sw=null)=>{const hor=w>=h,m0=ym(y),L=hor?w:ym(y+h)-m0,FR=0xb4bcc6,G={transparent:true,opacity:.32,depthWrite:false},HT=2.1;
+  const sg=(a,len,th,hh,c,base=0,opt)=>hor?rect(x+a,y+h/2-th/2,len,th,hh,c,base,opt):rectM(x+w/2-th/2,m0+a,th,m0+a+len,hh,c,base,opt);
+  sg(0,1.5,4,CEIL,FR);sg(L-1.5,1.5,4,CEIL,FR);sg(0,L,4,.05,FR,HT-.05);sg(0,L,3,.04,FR,0);
+  const LA=grab(()=>{sg(L/2-.5,1,3,HT-.05,FR);sg(1.5,L/2-2,.8,HT-.09,0xcfeaf7,.04,G);sg(L/2-2.5,.8,2.6,.4,0xdfe4ea,.45);});
+  const LB=grab(()=>{sg(L/2+.5,L/2-2,.8,HT-.09,0xcfeaf7,.04,G);sg(L/2+1.7,.8,2.6,.4,0xdfe4ea,.45);});
+  sg(1.5,L-3,.8,CEIL-HT-.05,0xcfeaf7,HT,G);sg(0,L,4,.05,FR,CEIL-.05);
+  if(sw){const pA=hor?pivotOf(x+1.5,y+h/2):pivotOf(x+w/2,yr(m0+1.5)),pB=hor?pivotOf(x+L-1.5,y+h/2):pivotOf(x+w/2,yr(m0+L-1.5));
+   const oA=(hor?-1:1)*sw.s*OPEN;
+   if(sw.A!==false)regDoor([mkPart(LA,pA,{ax:'y',o:oA})]);
+   if(sw.B!==false)regDoor([mkPart(LB,pB,{ax:'y',o:-oA})]);}
+  /* 문 이름은 작업용(화면에 표시 안 함) */};
+ door(421,-12,68.5,20,'도서관 출입문',455,-2,1.4,{s:1,B:false});
+ // 출입문 공간 서쪽 벽(북→남): 짧은 흰 벽(반납함) → 복도 문 → 고정 유리 → 모서리 스테인리스 기둥
+ rectM(415,ym(-94),6,ym(-94)+.45/S,CEIL,WALL);
+ {const D0=ym(-94)+.45/S,D1=D0+(xm(489.5)-xm(421)),FR=0xb4bcc6,G={transparent:true,opacity:.32,depthWrite:false};door(415,yr(D0),6,yr(D1)-yr(D0),'복도 문',418,yr((D0+D1)/2),1.1,{s:-1});
+  // 복도문 끝~모서리: 고정 유리
+  rectM(417,D1,2,D1+1.5,CEIL,FR);rectM(417,-13.5,2,-12,CEIL,FR);rectM(417.6,D1+1.5,.8,-13.5,CEIL-.1,0xcfeaf7,.04,G);rectM(417,D1,2,-12,.05,FR,2.05);rectM(417,D1,2,-12,.05,FR,CEIL-.05);rectM(417,D1,2,-12,.04,FR,0);}
+ {const FR=0xb4bcc6,HT=2.1;
+  // 복도 문~출입문 모서리 기둥 + 사서 업무 공간 북쪽 벽
+  rect(415,-12,6,20,CEIL,FR);
+  // 사서 공간 북쪽: 3단 2연 유리 칸막이(아래 2단 = 출입문 높이, 캐비넷 높이까지 불투명)
+  {const G={transparent:true,opacity:.32,depthWrite:false},FG={transparent:true,opacity:.88};rect(350,-3,65,2,1.05,0xe9eef1,0,FG);rect(350,-2.4,65,.8,CEIL-1.05,0xcfeaf7,1.05,G);
+   [0,1.05,2.1,CEIL-.04].forEach(h=>rect(350,-3,65,2,.04,FR,h));[[350,1.5],[381.75,1.5],[413.5,1.5]].forEach(([x,w])=>rect(x,-3,w,2,CEIL,FR));}
+}
+
+ rect(489.5,-94,20,110,CEIL,WALL);{const wx=17.62/((xm(668.75)-xm(509.5))/159.25),rk=.06/S,KB=.12;rect(509.5,-94,wx,yr(ym(-94)+17.62)+94,CEIL-KB,WALL,KB);rect(509.5,-94,wx-rk*wx/17.62,yr(ym(-94)+17.62)+94,KB,0xf7f7f5);rect(509.5+wx-rk*wx/17.62,-94,rk*wx/17.62,yr(ym(-94)+17.62-rk)+94,KB,0xf7f7f5);} // 1·2번 모서리: 아래 받침 높이만큼 안쪽으로
+ const NAVY=0x24318f,AH=CEIL,toX=x=>P(x,0)[0],toZ=y=>(y-CY)*S;
+ {const x0=toX(421),x1=toX(489.5),W=x1-x0,gw=.4,ge=gw/1.3,ow=W-gw-ge,ox=gw,oh=1.6,r0=ow/2,rv=ow/2;
+  const sh=new THREE.Shape();sh.moveTo(0,0);sh.lineTo(W,0);sh.lineTo(W,AH);sh.lineTo(0,AH);sh.lineTo(0,0);
+  const hole=new THREE.Path();hole.moveTo(ox,0);hole.lineTo(ox,oh);hole.absellipse(ox+r0,oh,r0,rv,Math.PI,0,true);hole.lineTo(ox+ow,0);hole.lineTo(ox,0);sh.holes.push(hole);
+  const m=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:20*S,bevelEnabled:false}),M(NAVY));m.position.set(x0,0,(ym(-94)-20-CY)*S);scene.add(m);
+  areaLabel('출입구',455,yr(ym(-94)-26),AH+.3,1.5);}
+ const archBoard=(y0,y1,h,edge,face,name)=>{const w=(y1-y0)*S,mk=(ww,hh,c,d,off)=>{const r=ww/2,sh=new THREE.Shape();sh.moveTo(0,0);sh.lineTo(ww,0);sh.lineTo(ww,hh-r);sh.absarc(r,hh-r,r,0,Math.PI,false);sh.lineTo(0,0);
+   const m=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:d,bevelEnabled:false}),M(c));m.rotation.y=-Math.PI/2;m.position.set(toX(489.5)-off,.08+(w-ww)/2*0,toZ(y0)+(w-ww)/2);scene.add(m);return m;};
+   mk(w,h,edge,.03,0);const inner=mk(w-.1,h-.06,face,.045,0);inner.position.y=.11;
+   if(name){const lb=sprite(name,{bg:'rgba(255,255,255,.82)',fg:'#2d3a5c',w:512,h:112,fs:52});lb.position.set(toX(475.5),h+.25,toZ(y0)+w/2);lb.scale.set(.09,.09*112/512,1);scene.add(lb);}};
+ archBoard(-64.25,-16.25,2.2,0x7fb0e6,0xd9e2f2,'게시판');
+ archBoard(-117.25,-69.25,2.2,0xf3a074,0xf6ede6,null); // 두 게시판을 이름 하나('게시판')로 묶음
+
+ // 미닫이 3짝 문(아래 나무, 위 유리)
+ const WD=0xd8d0c2,WD2=0xc9bfae,GL=0xcfeaf7,GO={transparent:true,opacity:.45,depthWrite:false};
+ const slide=(x,y,w,h,name,lx,ly,rev=false)=>{const hor=w>=h,L=hor?w:h;
+  const seg=(a,len,th,hgt,col,base=0,opt)=>(hgt*=DH,base*=DH,hor)?rect(x+a,y+h/2-th/2,len,th,hgt,col,base,opt):rect(x+w/2-th/2,y+a,th,len,hgt,col,base,opt);
+  seg(0,2.5,20,1.34,WD2);seg(L-2.5,2.5,20,1.34,WD2);seg(0,L,20,.08,WD2,1.28);seg(0,L,20,CEIL/DH-1.36,WALL,1.36);
+  const pl=(L-5)/3,parts=[];for(let i=0;i<3;i++){const a=2.5+i*pl,off=(i-1)*3.6;
+   const sg=(aa,len,th,hgt,col,base,opt)=>(hgt*=DH,base=(base||0)*DH,hor)?rect(x+aa,y+h/2-th/2+off,len,th,hgt,col,base,opt):rect(x+w/2-th/2+off,y+aa,th,len,hgt,col,base,opt);
+   const objs=grab(()=>{sg(a,pl,3,.72,WD,.0);sg(a,pl,3,.06,WD,1.2);sg(a,1.4,3,1.26,WD);sg(a+pl-1.4,1.4,3,1.26,WD);sg(a+1.4,pl-2.8,1.5,.48,GL,.72,GO);sg(a,pl,3.4,.02,WD2,.36);});
+   const p0=hor?pivotOf(x+a,y+h/2):pivotOf(x+w/2,y+a),mv=rev?-i*pl:(2-i)*pl,p1=hor?pivotOf(x+a+mv,y+h/2):pivotOf(x+w/2,y+a+mv); // rev: 문짝이 시작 쪽으로 겹쳐 모임
+   parts.push(mkPart(objs,p0,{ax:'t',dx:p1.x-p0.x,dz:p1.z-p0.z}));}
+  regDoor(parts);
+  for(let k=-1;k<=1;k++)(hor?rect(x+2.5,y+h/2-.4+k*3.6,L-5,.8,.012,0x9aa0a8):rect(x+w/2-.4+k*3.6,y+2.5,.8,L-5,.012,0x9aa0a8));
+  /* 문 이름은 작업용(화면에 표시 안 함) */};
+ slide(330,170.4,20,82,'혜움다움 문',340,211.4,true);
+ slide(255.51,-12,74.49,20,'혜움다움 뒷문',293,-2,true);
+ 
+ // 혜움다움 문 옆 고정창
+ rect(330,252.4,20,29.5,.72*DH,WALL);rect(330,252.4,20,29.5,.08*DH,WD2,1.26*DH);rect(330,252.4,20,29.5,CEIL-1.34*DH,WALL,1.34*DH);rect(330,252.4,20,1.5,.56*DH,WD2,.72*DH);rect(330,280.4,20,1.5,.56*DH,WD2,.72*DH);rect(339,253.9,3,26.5,.54*DH,GL,.72*DH,GO);rect(330,252.4,20,29.5,.03,WD2,.72*DH);rect(330,281.9,20,31.6,CEIL,WALL);rect(350,313.5-.45/S,7.83,.45/S,CEIL,WALL);
+ // 창고 문(흰 여닫이 문)
+ {const FW=0xf4f4f0,DW=0xece6da;rect(177,-53,20,3,1.34*DH,FW);rect(177,-16,20,3,1.34*DH,FW);rect(177,-53,20,40,.08*DH,FW,1.28*DH);rect(177,-53,20,40,CEIL-1.36*DH,WALL,1.36*DH);
+  regDoor([mkPart(grab(()=>{rect(185.5,-50,3,34,1.27*DH,DW);rect(188.5,-46,1.6,3.5,.03,0xb9bec4,.58);rect(183.9,-46,1.6,3.5,.03,0xb9bec4,.58);}),pivotOf(187,-16),{ax:'y',o:OPEN})]);
+  /* 준비실 문(이름 표시 안 함) */
+}
+ // 창고 안: 냉장고 칸 · 키 큰 장 · 전자레인지 장 (오른쪽은 교직원용 문학도서 서가)
+ {const CW=0xf6f6f3,HD=0x9aa0a8,y=-94,d=ND(),F=y+d;
+  // 문 선(세로 가운데 = 양문형, 가로 = 칸 경계) + 손잡이
+  const hd=(x,h)=>rect(x-.5,F,1,.4,.12,HD,h);
+  rect(9,y,19,d-2,1.22*1.3021,0xe4e9ed);rect(9.1,y+d-2.2,18.8,.4,.02,0x333333,.78*1.3021);rect(8,y,21,d,.04,CW,1.26*1.3021);
+  rect(50,y,25,d*.6,.06,CW,.69*1.3021);rect(54,y+5,16,13,.42,0x222222,.75*1.3021);
+  areaLabel('준비실',85,-40,.3,1.5);}
+}
+{const s=sprite('지금 여기 · 도서검색 PC',{bg:'#ff7a1a',w:512,h:112,fs:50});s.userData.t='지금 여기 · 도서검색 PC';s.position.copy(pc.position).add(new THREE.Vector3(0,1.15,0));s.scale.set(.19,.19*112/512,1);scene.add(s);}
+
+/* ---------- shelves ---------- */
+const shelfObjs={}; let pickables=[],cabDoorPick=[]; let hl=null;
+const lineMat=new THREE.LineBasicMaterial({color:0x23408e});
+// 보기 버튼(서가 분류): 누르면 그 분류 서가만 또렷하게, 나머지는 흐리게
+const FILTERS=[['','전체'],['학생','학생용'],['교직원','교직원용'],['관리','사서·관리'],['그림책','그림책'],['만화책','만화책'],['신착','신착도서'],['온책','온책읽기'],['영어','영어 원서'],['비도서','비도서'],['복본','복본']];
+let fTag='';
+function TAGS(s){const z=s.zone,n=s.no,t=[],cab=!!s.cab;if(cab)t.push('관리');
+  if(z==='일반도서'){if(n==='1'||n==='2')t.push('교직원');if(n==='1'||(+n>=3&&+n<=10))t.push('학생');if(n==='11')t.push('학생','영어');if(n==='12')t.push('관리');}
+  if(z==='신착도서'&&!cab)t.push('학생','신착');if(z==='그림책')t.push('학생','그림책');if(z==='만화책')t.push('학생','만화책');
+  if(z==='혜움다움'&&!cab){if(n==='1'||n==='2')t.push('학생');if(n==='3'||n==='4')t.push('비도서');if(n==='5')t.push('관리','복본');}
+  if(z==='도서관 복도')t.push('교직원','온책');if(z==='준비실'&&!cab)t.push('교직원');return t;}
+const FADE=new THREE.MeshStandardMaterial({color:0xc8cdd6,transparent:true,opacity:.16,depthWrite:false});
+function build(s){
+  if(shelfObjs[s.k]){scene.remove(shelfObjs[s.k].g);}
+  const UU=U*(s.uh||1);const RYs=j=>{if(!s.rh)return j*UU;let t=0;for(let k=0;k<j;k++)t+=UU*(s.rh[k]??1);return t;};const g=new THREE.Group(), segs=[], H=RYs(s.dan)+.1;
+  if(s.arc){const [cx,cy,ro,ri]=s.arc,c=P(cx,cy),rm=(ro+ri)/2*S,dp=Math.min((ro-ri)*S,.45);
+    for(let i=0;i<s.yeon;i++){const ph=Math.PI-(i+.5)*Math.PI/s.yeon;
+      segs.push({x:c[0]+rm*Math.cos(ph),z:c[1]+rm*Math.sin(ph),th:Math.atan2(Math.cos(ph),Math.sin(ph)),L:rm*Math.PI/s.yeon*.95,dp,n:1,dan:s.dan,faces:[1]});}
+  }else{const [x,y,w,h]=s.r,c0=[(xm(x)-CX)*S,(ymx(x+w/2,y)-CY)*S],c1=[(xm(x+w)-CX)*S,(ymx(x+w/2,y+h)-CY)*S],c=[(c0[0]+c1[0])/2,(c0[1]+c1[1])/2],ns=s.f==='N'||s.f==='S',DD=ns?Math.abs(c1[1]-c0[1]):w*S,dp=s.fd?DD:Math.min(DD,.45);
+    if(!s.both&&DD>dp){const sh=(DD-dp)/2;if(s.f==='S')c[1]-=sh;else if(s.f==='N')c[1]+=sh;else if(s.f==='E')c[0]-=sh;else c[0]+=sh;}
+    segs.push({x:c[0],z:c[1],th:{S:0,N:Math.PI,E:Math.PI/2,W:-Math.PI/2}[s.f],L:ns?Math.abs(c1[0]-c0[0]):Math.abs(c1[1]-c0[1]),dp,n:s.yeon,dan:s.dan,faces:s.both?[1,-1]:[1]});
+    if(s.end&&ns){const ed=.2,wc=P(x,y+h/2);segs.push({x:wc[0]-ed/2,z:wc[1],th:-Math.PI/2,L:dp,dp:ed,n:s.end.yeon,dan:s.end.dan,faces:[1],end:true});}}
+  segs.forEach(sg=>{const wts=(!sg.end&&s.yw&&s.yw.length===sg.n)?s.yw:Array(sg.n).fill(1),T=wts.reduce((a,b)=>a+b,0);let acc=0;sg.bx=[-sg.L/2];wts.forEach(w=>{acc+=w;sg.bx.push(-sg.L/2+acc/T*sg.L);});});
+  const base=(s.arc?0:baseAt(s.r[0]+s.r[2]/2,s.r[1]+s.r[3]/2))+(s.lift||0)*U+(s.kb||0);
+  const on=s.k===sel||hiSet.has(s.k);
+  const body=M(on?(KIOSK?0xff9a4d:0xffeedd):s.use?(s.bc??(s.arc?0xe2c597:0xf4f6fb)):0x9aa1ad,{transparent:!s.use,opacity:s.use?1:.35});
+  const cushion=M(0x8cc15a),seatMat=M(0x9fd06e);
+  const endBody=M(on?(KIOSK?0xff9a4d:0xffeedd):0xf4f6fb,{transparent:!s.use,opacity:s.use?1:.35});
+  segs.forEach(sg=>{
+    const Hs=(sg.end?sg.dan*UU:RYs(sg.dan))+.1,o=new THREE.Group();o.position.set(sg.x,base,sg.z);o.rotation.y=sg.th;
+    if(s.kb&&!sg.end){const [c0,c1]=s.kcut||[0,0],kk=new THREE.Mesh(new THREE.BoxGeometry(sg.L-c0-c1,s.kb,sg.dp-.06),M(s.kc??0xf7f7f5));kk.position.set((c0-c1)/2,-s.kb/2,-.03);o.add(kk);} // 아래 받침(걸레받이): 흰색, 앞면보다 조금 안쪽
+    const m=new THREE.Mesh(new THREE.BoxGeometry(sg.L,Hs,sg.dp),sg.end?endBody:body);m.position.y=Hs/2;m.userData.k=s.k;o.add(m);
+    if(s.arc){const c=new THREE.Mesh(new THREE.BoxGeometry(sg.L*1.02,.1,sg.dp+.06),cushion);c.position.y=Hs+.05;o.add(c);
+      const bk=new THREE.Mesh(new THREE.BoxGeometry(sg.L*.97,Hs+.1,.14),cushion);bk.position.set(0,(Hs+.1)/2,-sg.dp/2-.07);o.add(bk);
+      const st=new THREE.Mesh(new THREE.BoxGeometry(sg.L*.8,.42,.48),seatMat);st.position.set(0,.21,-sg.dp/2-.14-.24);o.add(st);
+      // 반원 양 끝 옆면: 연두색 판으로 덮음
+      const si=segs.indexOf(sg);if(si===0||si===segs.length-1){const nb=segs[si===0?1:si-1],dd=(nb.x-sg.x)*Math.cos(sg.th)-(nb.z-sg.z)*Math.sin(sg.th),sx=dd>0?-1:1,zb=-sg.dp/2-.14,zf=sg.dp/2+.012;
+        const ep=new THREE.Mesh(new THREE.BoxGeometry(.03,Hs+.1,zf-zb),cushion);ep.position.set(sx*(sg.L/2+.015),(Hs+.1)/2,(zb+zf)/2);o.add(ep);}}
+    if(s.door&&!sg.end&&!s.arc){sg.doors=[];const D=s.door,typ=D.type||'swing',bay=D.bay||1,DOORC=0xf3f3f1;
+      const sets=D.from!=null?[[D.from,sg.dan]]:D.b?[[0,D.b],[D.b,sg.dan]]:[[0,D.top||sg.dan]];
+      const dm=(w,h,c)=>new THREE.Mesh(new THREE.BoxGeometry(Math.max(w,.02),Math.max(h,.02),.018),M(on?0xffd2a8:c,{transparent:!s.use,opacity:s.use?1:.35}));
+      for(let i=0;i<sg.n;i++){if(typ==='slide'&&i%bay)continue;if(D.whole&&i>0)break;const x0=sg.bx[i],wv=D.whole?sg.bx[sg.n]-x0:sg.bx[i+1]-x0,e=s.dc?s.dc[i%s.dc.length]:null;
+        sets.forEach(([r0,r1],si)=>{if(r1<=r0)return;
+          let col=e;if(e&&typeof e==='object'&&!Array.isArray(e))col=si===0?e.lo:(e.hi===undefined?0xffffff:e.hi);if(col==null)col=DOORC;
+          const h=(RYs(r1)-RYs(r0))-.014,yc=.06+(RYs(r0)+RYs(r1))/2,z=sg.dp/2+.012,en={i0:i+1,i1:typ==='slide'?Math.min(sg.n,i+bay):i+1,r0,r1,parts:[]};
+          if(typ==='slide'){const x1=sg.bx[Math.min(sg.n,i+bay)],bw=x1-x0,np=Math.ceil(sg.n/bay),pi=i/bay,outer=pi===0||pi===np-1,left=pi<np/2;
+            // 미닫이: 바깥쪽 문짝은 앞 레일에서 안쪽으로, 가운데 문짝은 뒤 레일에서 바깥쪽으로 한 칸 밀림
+            const zr=z+(outer?.05:.02),g=new THREE.Group();g.position.set(x0+bw/2,yc,zr);g.add(dm(bw-.01,h,Array.isArray(col)?col[0]:col));o.add(g);
+            const mv=(left?1:-1)*(outer?1:-1)*bw;g.userData={ax:'px',c0:x0+bw/2,o:x0+bw/2+mv,cur:0,to:0};en.parts.push(g);}
+          else if(typ==='flip'){const g=new THREE.Group();g.position.set(x0+wv/2,yc+h/2,z);const m=dm(wv-.01,h,Array.isArray(col)?col[0]:col);m.position.y=-h/2;g.add(m);o.add(g);g.userData={ax:'x',o:-1.35,cur:0,to:0};en.parts.push(g);}
+          else{const n=wv>=.5?2:1,lw=wv/n,rv=n===1&&((D.pair&&i%2===1)||(D.rev||[]).includes(i+1));for(let k0=0;k0<n;k0++){const k=rv?1:k0,c=Array.isArray(col)?col[k0%col.length]:col,g=new THREE.Group();g.position.set(k===0?x0:x0+wv,yc,z);
+            const m=dm(lw-.008,h,c);m.position.x=k===0?lw/2:-lw/2;g.add(m);const hd=new THREE.Mesh(new THREE.BoxGeometry(.012,Math.min(.1,h*.4),.02),M(0xb9bec4));hd.position.set(k===0?lw-.04:-lw+.04,0,.012);if(D.h)g.add(hd);
+            o.add(g);g.userData={ax:'y',o:k===0?-OPEN:OPEN,cur:0,to:0};en.parts.push(g);}}
+          sg.doors.push(en);});}}
+    else if(s.dc&&!sg.end&&!s.arc){let pw;
+      const pan=(c,x0,w,r0,r1)=>{if(c==null||r1<=r0)return;const pm=new THREE.Mesh(new THREE.BoxGeometry(w-.02,(RYs(r1)-RYs(r0))-.01,.004),M(on?0xffd2a8:c,{emissive:c,emissiveIntensity:.3,transparent:!s.use,opacity:s.use?1:.35}));pm.position.set(x0+w/2,.06+(RYs(r0)+RYs(r1))/2,sg.dp/2+.002);o.add(pm);};
+      const part=(c,x0,r0,r1)=>Array.isArray(c)?c.forEach((cc,h)=>pan(cc,x0+h*pw/c.length,pw/c.length,r0,r1)):pan(c,x0,pw,r0,r1);
+      for(let i=0;i<sg.n;i++){const e=s.dc[i%s.dc.length],x0=sg.bx[i];pw=sg.bx[i+1]-sg.bx[i];if(e==null)continue;
+        if(typeof e==='object'&&!Array.isArray(e)){const b=Math.min(e.b||0,sg.dan);part(e.lo,x0,0,b);part(e.hi===undefined?0xffffff:e.hi,x0,b,sg.dan);}else part(e,x0,0,sg.dan);}}
+    if(s.use){const pts=[];
+      for(const zf of sg.faces){const z=zf*(sg.dp/2+.004);
+        for(let b=1;b<=sg.dan;b++){const y0=.06+RYs(b-1),y1=.06+RYs(b),o2=zf>0&&!sg.end&&!s.arc&&s.ro&&s.ro[b]||{};
+          for(let i=0;i<=sg.n;i++){if(o2.merge&&i>0&&i<sg.n)continue;if(zf>0&&!sg.end&&isHid(s,i,b)&&isHid(s,i+1,b))continue;const x=sg.bx[i];pts.push(x,y0,z,x,y1,z);}
+          if(!o2.merge&&zf>0&&!sg.end&&!s.arc)for(let i=0;i<sg.n;i++){const ex=s.xs&&(s.xs[i+1]||[]).includes(b);if(!ex&&(!o2.split||(s.plain||[]).includes(i+1)))continue;if((s.vm||[]).includes(i+1))continue;const x=(sg.bx[i]+sg.bx[i+1])/2;pts.push(x,y0,z,x,y1,z);}}
+        for(let j=0;j<=sg.dan;j++){const y=.06+RYs(j);for(let i=0;i<sg.n;i++){if(j>0&&j<sg.dan&&zf>0&&!sg.end&&(s.vm||[]).includes(i+1))continue;if(zf>0&&!sg.end&&isHid(s,i+1,j)&&isHid(s,i+1,j+1))continue;pts.push(sg.bx[i],y,z,sg.bx[i+1],y,z);}}}
+      const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(pts,3));o.add(new THREE.LineSegments(geo,lineMat));}
+    if(s.end){const WOOD=M(0xe0c08f),Hh=Hs+.06;
+      if(sg.end){[-1,1].forEach(k=>{const b=new THREE.Mesh(new THREE.BoxGeometry(.04,Hh,sg.dp+.03),WOOD);b.position.set(k*(sg.L/2+.02),Hh/2,0);o.add(b);});}
+      else{const b=new THREE.Mesh(new THREE.BoxGeometry(.035,Hh,sg.dp+.06),WOOD);b.position.set(-(sg.L/2+.018),Hh/2,0);o.add(b);
+        const c=document.createElement('canvas');c.width=256;c.height=200;const g2=c.getContext('2d');g2.fillStyle='#fff';g2.fillRect(0,0,256,200);g2.fillStyle='#2b4ea2';g2.fillRect(0,0,256,46);
+        g2.fillStyle='#fff';g2.font='800 30px Pretendard, "Noto Sans KR", sans-serif';g2.textAlign='center';g2.fillText(s.name.split(' ')[0]+(s.name.includes('·')?'':' 문학'),128,34);
+        g2.fillStyle='#333';for(let k=0;k<5;k++)g2.fillRect(30,66+k*24,196,7);
+        const tx=new THREE.CanvasTexture(c);tx.colorSpace=THREE.SRGBColorSpace;const pl=new THREE.Mesh(new THREE.PlaneGeometry(sg.dp*.62,sg.dp*.48),new THREE.MeshBasicMaterial({map:tx}));
+        pl.rotation.y=-Math.PI/2;pl.position.set(-(sg.L/2+.037),Hs*.68,0);o.add(pl);}}
+    // 막아 둔 칸(위험 판)
+    if(s.blk&&!sg.end&&!s.arc)s.blk.forEach(q=>{if(q.hide)return;const x0=sg.bx[q.i-1],w=sg.bx[q.i]-x0,h=(RYs(q.r1)-RYs(q.r0)),c=document.createElement('canvas');c.width=200;c.height=Math.max(60,Math.round(200*h/w));const g2=c.getContext('2d');
+      g2.fillStyle='#111';g2.fillRect(0,0,c.width,c.height);g2.save();g2.beginPath();g2.rect(0,0,c.width,c.height);g2.clip();g2.fillStyle='#f2c200';for(let t=-c.height;t<c.width+c.height;t+=28){g2.beginPath();g2.moveTo(t,0);g2.lineTo(t+14,0);g2.lineTo(t+14-c.height,c.height);g2.lineTo(t-c.height,c.height);g2.fill();}g2.restore();
+      g2.fillStyle='#fff';g2.fillRect(14,14,c.width-28,c.height-28);g2.fillStyle='#d32f2f';g2.fillRect(c.width/2-30,22,60,22);g2.fillStyle='#fff';g2.font='800 15px Pretendard, "Noto Sans KR", sans-serif';g2.textAlign='center';g2.fillText('위험',c.width/2,39);
+      const tx=new THREE.CanvasTexture(c);tx.colorSpace=THREE.SRGBColorSpace;const m=new THREE.Mesh(new THREE.BoxGeometry(w-.01,h-.01,.02),[M(0xffffff),M(0xffffff),M(0xffffff),M(0xffffff),new THREE.MeshStandardMaterial({map:tx,roughness:.8}),M(0xffffff)]);
+      m.position.set(x0+w/2,.06+(RYs(q.r0)+RYs(q.r1))/2,sg.dp/2+.012);o.add(m);});
+    // 캐비넷·사물함 칸: 물건이 든 것처럼(파일 바인더·수납 상자·종이 묶음), 문을 열면 보임
+    if(s.use&&s.cab&&!sg.end){let seed=[...s.k].reduce((a,ch)=>a*37+ch.charCodeAt(0),11)>>>0;const rnd=()=>(seed=(seed*1664525+1013904223)>>>0)/4294967296;
+      const FC=[0x3d5a99,0x8a96a8,0xf2f2ee,0x2b2b2b,0x6b8e5a,0xb5523b,0xd8c27a],IT=[],dd=.008,zc=sg.dp/2+.001;
+      for(let b=1;b<=sg.dan;b++)for(let i=0;i<sg.n;i++){if(isBlk(s,i+1,b))continue;
+        const x0=sg.bx[i]+.025,x1=sg.bx[i+1]-.025,cw=x1-x0,y0=.06+RYs(b-1)+.012,ch=RYs(b)-RYs(b-1)-.035;if(cw<.08||ch<.06)continue;const t=rnd();
+        const put=(x,w,h,c,d=dd,yb=y0)=>IT.push([x+w/2,yb+h/2,w,h,d,c]);
+        if(t<.38){let x=x0+rnd()*.02;while(x<x1-.05){const w=.045+rnd()*.03;if(x+w>x1)break;put(x,w*.94,ch*(.62+rnd()*.25),FC[Math.floor(rnd()*FC.length)]);x+=w;}}
+        else if(t<.78){const n=cw>.5?2:1,w=(cw-.02*(n-1))/n;for(let k=0;k<n;k++){const h=ch*(.42+rnd()*.35),c=rnd()<.55?0xc9a46c:0xe4e6e8;put(x0+k*(w+.02),w*.96,h,c);
+            if(rnd()<.5)put(x0+k*(w+.02)+w*.1,w*.7,Math.min(ch*.12,ch-h-.01),0xf7f7f2,dd,y0+h);}}
+        else{const w=cw*.45;put(x0,w,ch*(.1+rnd()*.15),0xf7f7f2);put(x0+w+.02,cw-w-.02,ch*(.35+rnd()*.3),rnd()<.5?0xc9a46c:0x5b7fb5);}}
+      if(IT.length){const im=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),new THREE.MeshStandardMaterial({roughness:.8}),IT.length),mt=new THREE.Matrix4(),col=new THREE.Color();
+        IT.forEach(([x,y,w,h,d,c],n)=>{mt.compose(new THREE.Vector3(x,y,zc+(d>dd?0:0)),new THREE.Quaternion(),new THREE.Vector3(w,Math.max(h,.005),d));im.setMatrixAt(n,mt);im.setColorAt(n,col.setHex(c));});o.add(im);}}
+    // 열린 칸 책 모형(책장만; 수납 캐비넷 제외)
+    if(s.use&&!s.cab){
+      let seed=[...s.k].reduce((a,ch)=>a*31+ch.charCodeAt(0),7)>>>0;const rnd=()=>(seed=(seed*1664525+1013904223)>>>0)/4294967296;
+      const PAL=[0xd9534f,0x5b8def,0xf0ad4e,0x5cb85c,0x8e6bbf,0x2f4a9a,0xe67e22,0x16a085,0xf4d03f,0xec7063,0x34495e,0xffffff,0xa3d977];
+      const D=s.door;
+      const books=[];
+      for(const zf of sg.faces)for(let b=1;b<=sg.dan;b++){if(zf>0&&!sg.end&&s.ro&&s.ro[b]&&s.ro[b].merge)continue;const rec=zf>0&&!sg.end&&D&&D.mag&&b<=(D.top||sg.dan)?.005:0;
+        for(let i=0;i<sg.n;i++){if(zf>0&&!sg.end&&isBlk(s,i+1,b))continue;const x0=sg.bx[i]+.02,x1=sg.bx[i+1]-.02;if(s.fo){const bh=(RYs(b)-RYs(b-1))*.8;books.push([zf,(x0+x1)/2,.06+RYs(b-1)+bh/2+.01,(x1-x0)*.86,bh,PAL[Math.floor(rnd()*PAL.length)]]);continue;}let x=x0+rnd()*.03;
+          while(x<x1-.03){const bw=.022+rnd()*.03;if(x+bw>x1)break;if(rnd()<.06){x+=bw;continue;}const bh=(RYs(b)-RYs(b-1))*(.55+rnd()*.32);books.push([zf,x+bw/2,.06+RYs(b-1)+bh/2+.008,bw*.92,bh,PAL[Math.floor(rnd()*PAL.length)],rec]);x+=bw;}}}
+      if(books.length){const im=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),new THREE.MeshStandardMaterial({roughness:.7}),books.length);const mt=new THREE.Matrix4(),col=new THREE.Color();
+        books.forEach(([zf,x,y,w,h,c,rc=0],n)=>{mt.compose(new THREE.Vector3(zf*x,y,zf*(sg.dp/2+.006-rc)),new THREE.Quaternion(),new THREE.Vector3(w,h,.012));im.setMatrixAt(n,mt);im.setColorAt(n,col.setHex(c));});
+        o.add(im);}}
+    // 정기간행물 문: 문짝마다 창 2개(위·아래)에 잡지가 전시되어 문과 함께 열림, 안쪽은 일반 서가처럼 책이 한 줄씩
+    if(s.door&&s.door.mag&&sg.doors){const MC=[0x5b8def,0xe67e22,0x5cb85c,0xd9534f,0x8e6bbf,0xf4d03f,0x2f4a9a,0x16a085];let mi=0;
+      sg.doors.forEach(en=>en.parts.forEach(g=>{const m=g.children[0],lw=m.geometry.parameters.width,hh=m.geometry.parameters.height,mat=m.material,cx=m.position.x;g.remove(m);
+        const bar=(w,h,x,y)=>{const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,.018),mat);b.position.set(x,y,0);g.add(b);};
+        const sb=lw*.16,tb=hh*.09;bar(sb,hh,cx-lw/2+sb/2,0);bar(sb,hh,cx+lw/2-sb/2,0);bar(lw,tb,cx,hh/2-tb/2);bar(lw,tb,cx,-hh/2+tb/2);bar(lw,tb,cx,0);
+        [1,-1].forEach(k=>{const mg=new THREE.Mesh(new THREE.BoxGeometry(lw-2*sb+.002,hh/2-1.5*tb+.002,.008),M(MC[mi++%MC.length]));mg.position.set(cx,k*(hh/4-tb/4),0);g.add(mg);});
+      }));}
+    sg.o=o;g.add(o);
+  });
+  const main=segs.filter(q=>!q.end),mid=main[Math.floor(main.length/2)];
+  const lab=sprite(s.no,{bg:on?'#ff3b1a':s.use?zc(s):'#8a919d',w:160,h:128,fs:66,round:s.cab?'sq':true});
+  lab.position.set(mid.x,base+H+.38,mid.z);lab.scale.set(.05,.04,1);g.add(lab);
+  if(fTag&&!TAGS(s).includes(fTag))g.traverse(o=>{if(o.isSprite)o.visible=false;else if(o.isMesh)o.material=FADE;});
+  scene.add(g);
+  lab.userData.k=s.k;shelfObjs[s.k]={g,segs,H,base,mid,lab};
+  pickables=Object.values(shelfObjs).flatMap(v=>v.segs.map(sg=>sg.o.children[0]));
+  cabDoorPick=[];for(const v of Object.values(shelfObjs))for(const sq of v.segs)for(const en of sq.doors||[]){en.parts.forEach(q=>q.traverse(o=>{if(o.isMesh){o.userData.door=en;cabDoorPick.push(o);}}));}
+}
+st.shelves.forEach(build);
+
+let side='front';
+const dims=(s,sd)=>sd==='end'&&s.end?s.end:s;
+const sideName=(s,sd)=>sd==='end'?(s.end&&s.end.label?' '+s.end.label+' 옆면':' 옆면'):s.fl&&sd!=='end'?' '+s.fl[sd==='back'?1:0]:sd==='back'?' 뒷면':(s.both||s.end?' 앞면':'');
+const fromBottom=(d,j)=>st.top?d-j+1:j;
+const rowOpt=(s,sd,j)=>sd==='front'&&!s.arc&&s.ro&&s.ro[fromBottom(s.dan,j)]||{};
+const isSplit=(s,sd,j,i)=>{const o=rowOpt(s,sd,j);if(o.merge||(i&&(s.vm||[]).includes(i)))return false;if(i&&s.xs&&(s.xs[i]||[]).includes(fromBottom(s.dan,j)))return true;return !!o.split&&!(i&&(s.plain||[]).includes(i));};
+const isVM=(s,sd,i)=>sd==='front'&&!s.arc&&(s.vm||[]).includes(i);
+const isMerge=(s,sd,j)=>!!rowOpt(s,sd,j).merge;
+const rowName=(s,sd,j)=>rowOpt(s,sd,j).name||'';
+function isBlk(s,i,b){return (s.blk||[]).some(q=>q.i===i&&b>q.r0&&b<=q.r1);}
+function isHid(s,i,b){return (s.blk||[]).some(q=>q.hide&&q.i===i&&b>q.r0&&b<=q.r1);}
+const blkLabel=(s,i,b)=>{const q=(s.blk||[]).find(q=>q.i===i&&b>q.r0&&b<=q.r1);return q&&q.label||'막음';};
+function cellPos(s,i,j,sd,h){
+  const v=shelfObjs[s.k];let sg,x;
+  if(sd==='end'){sg=v.segs.find(q=>q.end);x=-sg.L/2+(i-.5)*sg.L/sg.n;}
+  else if(s.arc){sg=v.segs[i-1];x=0;}
+  else{sg=v.segs.find(q=>!q.end);x=(sd==='back'?-1:1)*(sg.bx[i-1]+sg.bx[i])/2;}
+  const jj=st.top?sg.dan-j+1:j;const UU=U*(s.uh||1);const RYs=j=>{if(!s.rh)return j*UU;let t=0;for(let k=0;k<j;k++)t+=UU*(s.rh[k]??1);return t;};
+  const cwid=(sd!=='end'&&!s.arc)?sg.bx[i]-sg.bx[i-1]:sg.L/sg.n;let w=cwid*.86;
+  if(isMerge(s,sd,j)){x=0;w=sg.L*.95;}
+  else if(h!=null&&isSplit(s,sd,j,i)){x+=(h?1:-1)*cwid/4;w/=2;}
+  if(isVM(s,sd,i))return {o:sg.o,p:new THREE.Vector3(x,.06+RYs(sg.dan)/2,sg.dp/2+.03),w,hh:RYs(sg.dan)*.92};
+  return {o:sg.o,p:new THREE.Vector3(x,.06+(RYs(jj-1)+RYs(jj))/2,(sd==='back'?-1:1)*(sg.dp/2+.03)),w,hh:(RYs(jj)-RYs(jj-1))*.84};
+}
+function openDoors(){
+  for(const [k,v] of Object.entries(shelfObjs))for(const sg of v.segs)for(const en of sg.doors||[]){
+    const s=sh(k);let on=false;
+    if(target&&target.k===k&&target.side==='front'&&s){const jb=st.top?sg.dan-target.j+1:target.j;on=target.i>=en.i0&&target.i<=en.i1&&jb>en.r0&&jb<=en.r1;}
+    en.parts.forEach(g=>g.userData.to=(on||en.manual)?1:0);}
+}
+function showTarget(){
+  if(hl){hl.parent.remove(hl);hl=null;}
+  if(!target){openDoors();return;}
+  const s=sh(target.k),d=s&&dims(s,target.side);
+  if(!s||(target.side==='end'&&!s.end)||(target.side==='back'&&!s.both)||target.i>d.yeon||target.j>d.dan){target=null;return;}
+  const c=cellPos(s,target.i,target.j,target.side,target.h);
+  hl=new THREE.Mesh(new THREE.BoxGeometry(c.w,c.hh||U*.84,.09),new THREE.MeshBasicMaterial({color:0xff5a00,transparent:true,opacity:.9}));
+  hl.position.copy(c.p);c.o.add(hl);
+  openDoors();
+}
+
+/* camera */
+const home=()=>box.clientWidth/box.clientHeight<.9?{p:new THREE.Vector3(16,30,1.5),t:new THREE.Vector3(.5,0,.3)}:{p:new THREE.Vector3(0,14.5,13.5),t:new THREE.Vector3(1.5,0,0)};
+{const h=home();cam.position.copy(h.p);ctl.target.copy(h.t);}
+let fly=null;const ray=new THREE.Raycaster();
+function flyTo(p,t){if(reduce){cam.position.copy(p);ctl.target.copy(t);return;}fly={p0:cam.position.clone(),t0:ctl.target.clone(),p,t,s:performance.now()};}
+function focus(s){
+  const v=shelfObjs[s.k],m=side==='end'&&s.end?v.segs.find(q=>q.end):v.mid,n=new THREE.Vector3(Math.sin(m.th),0,Math.cos(m.th));
+  if(side==='back')n.negate();
+  const t=new THREE.Vector3(m.x,v.base+(m.dan*U+.1)/2,m.z);
+  if(target&&target.k===s.k&&target.side===side){const c=cellPos(s,target.i,target.j,target.side);const w=c.o.localToWorld(c.p.clone());t.x=w.x;t.z=w.z;}
+  const low=!s.arc&&!m.end&&v.H<1;
+  const far=Math.max(3.6,m.L*1.15);
+  const cands=s.arc?[[4.2,4]]:m.end?[[3.4,1.6],[2.2,2]]:low?[[Math.max(2.4,m.L*.95),1.1],[Math.max(2.4,m.L*.95),2],[Math.max(2.4,m.L*.95),2.6],[2.4,1.1],[1.8,1.6],[1.3,2.4],[.9,3],[.5,3.4]]:[[far,2.8],[2.6,2.4],[1.8,2.6],[1.2,3]];
+  const own=new Set();v.g.traverse(o=>own.add(o));
+  const blockers=[];scene.traverse(o=>{if(o.isMesh&&!own.has(o)&&o.geometry.type!=='PlaneGeometry')blockers.push(o);});
+  const boxes=blockers.map(o=>new THREE.Box3().setFromObject(o).expandByScalar(.15));
+  let pick=null,firstOk=null;
+  for(const c of cands){const p=t.clone().add(n.clone().multiplyScalar(c[0])).add(new THREE.Vector3(0,c[1],0));
+    if(boxes.some(b=>b.containsPoint(p)))continue;
+    firstOk=firstOk||c;
+    const dir=t.clone().sub(p),len=dir.length();ray.set(p,dir.normalize());ray.far=len-.35;
+    if(!ray.intersectObjects(blockers,false).length){pick=c;break;}}
+  pick=pick||firstOk||cands[cands.length-1];ray.far=Infinity;
+  const cp=t.clone().add(n.clone().multiplyScalar(pick[0])).add(new THREE.Vector3(0,pick[1],0));
+  unfade();
+  const Hs=m.dan*U+.1,zz=(side==='back'?-1:1)*m.dp/2,hit=new Set();
+  for(const fx of [-.48,-.25,0,.25,.48])for(const fy of [.1,.5,.9]){
+    const q=m.o.localToWorld(new THREE.Vector3(fx*m.L,fy*Hs,zz));
+    const dir=q.clone().sub(cp),len=dir.length();ray.set(cp,dir.normalize());ray.far=len-.05;
+    ray.intersectObjects(blockers,false).forEach(h=>hit.add(h.object));}
+  ray.far=Infinity;
+  hit.forEach(o=>{faded.push([o,o.material]);o.material=fadeMat;});
+  flyTo(cp,t);
+}
+const fadeMat=new THREE.MeshStandardMaterial({color:0xb8c0d0,transparent:true,opacity:.16,depthWrite:false});
+let faded=[];
+function unfade(){faded.forEach(([o,mt])=>o.material=mt);faded=[];}
+document.querySelectorAll('.bset button').forEach(b=>b.onclick=()=>{const v=+b.dataset.b;BLINDS.forEach(bl=>bl.st=v);});
+document.getElementById('all').onclick=()=>{unfade();const h=home();flyTo(h.p,h.t);};
+
+/* picking: tap without drag */
+let down=null;
+renderer.domElement.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY];});
+renderer.domElement.addEventListener('pointerup',e=>{
+  if(moveMode)return;
+  if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>6)return;
+  const r=renderer.domElement.getBoundingClientRect();
+  ray.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1),cam);
+  // 번호 배지(항상 맨 위에 그려짐)를 먼저 확인: 누르면 그 서가 선택
+  {let best=null,bd=24;const q=new THREE.Vector3();for(const v of Object.values(shelfObjs)){const l=v.lab;if(!l.visible)continue;l.updateMatrixWorld();q.setFromMatrixPosition(l.matrixWorld).project(cam);if(q.z>1)continue;
+    const dx=(q.x+1)/2*r.width-(e.clientX-r.left),dy=(1-q.y)/2*r.height-(e.clientY-r.top),dd=Math.hypot(dx,dy);if(dd<bd){bd=dd;best=l.userData.k;}}
+   if(best){select(best,true);return;}}
+  const hit=ray.intersectObjects([...pickables,...cabDoorPick,...roomDoorPick,...blindPick],false)[0];
+  if(hit&&hit.object.userData.blind){const bl=hit.object.userData.blind;bl.st=(bl.st+2)%3;return;} // 올림(0)→중간(1)→내림(2) 순서: 누를 때마다 다음 단계
+  if(hit&&hit.object.userData.door){const d=hit.object.userData.door,op=d.parts[0].userData.to>0;d.manual=!op;d.parts.forEach(g=>g.userData.to=op?0:1);return;}
+  if(hit)select(hit.object.userData.k,true);
+});
+
+/* ---------- 안내도 만들기(학생용·교직원용·사서·관리용): 지금 배치(옮긴 가구 포함)로 위에서 본 평면도를 그려 A4 가로 한 장으로 ---------- */
+const MAPZ=['일반도서','신착도서','그림책','만화책','혜움다움'];
+// 창가 상판 서가: 배지를 위에서 보이는 상판 가운데로(창틀에 가린 만큼 위로, 단위=배치도 칸)
+const MAP_BDY={'일반도서 11':-4,'일반도서 12':-4,'혜움다움 3':-4,'혜움다움 4':-4};
+const MAP_HIDE=new Set(['일반도서 11','일반도서 12','혜움다움 3','혜움다움 4','혜움다움 5']); // 학생에게 필요 없는 서가
+// 안내도 종류: 학생용 / 교직원용 / 사서·관리용 — 지도에 보일 서가와 아래 표가 달라짐
+let gKind='학생',gPick=false,gBase=null;
+// 안내도에 직접 넣거나 뺀 서가·캐비넷(종류마다 따로, 이 기기에 저장): add={서가키:표 이름}, rm={서가키:1}
+const GSKEY='bookstory-guide-sel';let GSEL={};try{GSEL=JSON.parse(localStorage.getItem(GSKEY))||{};}catch(e){}
+const gsel=k=>GSEL[k]||(GSEL[k]={add:{},rm:{}}),gsSave=()=>{try{localStorage.setItem(GSKEY,JSON.stringify(GSEL));}catch(e){}};
+const GKIND={
+  '학생':{name:'학생용',file:'학생용',idxTitle:'주제별 서가 위치',
+    show:s=>MAPZ.includes(s.zone)&&/^\d+$/.test(s.no)&&!MAP_HIDE.has(s.zone+' '+s.no),tags:['국어사전','영어 원서']},
+  '교직원':{name:'교직원용',file:'교직원용',idxTitle:'주제별 서가 위치', // 학생용 + 교직원 도서·온책읽기·DVD
+    show:s=>GKIND['학생'].show(s)||(!s.cab&&/^\d+$/.test(s.no)&&(s.zone==='준비실'||s.zone==='도서관 복도'||(s.zone==='혜움다움'&&(s.no==='3'||s.no==='4')))),tags:['국어사전','영어 원서']},
+  '관리':{name:'사서·관리용',file:'사서관리용',idxTitle:'자료·수납장 위치',show:s=>true,tags:['국어사전']}};
+const MAP_AREAS={'준비실':[8,-70.5,177,-12],'만화책':[868,-70.5,1003,-12],'그림책':[862,16,1003,290],'혜움다움':[31.5,31.5,330,290],'일반도서':[509.5,-12,848,290],'신착도서':[357.83,245,434.5,296],'도서관 복도':[197,-70.5,415,-12]};
+const MAP_NUDGE={'일반도서':[0,-75],'신착도서':[30,-10]};
+function setPart(g,v){const u=g.userData;if(u.ax==='y')g.rotation.y=u.o*v;else if(u.ax==='x')g.rotation.x=u.o*v;else if(u.ax==='t'){g.position.x=u.bx+u.dx*v;g.position.z=u.bz+u.dz*v;}
+  else{g.position.x=u.c0+(u.o-u.c0)*v;if(u.z0!==undefined)g.position.z=u.z0+u.dz*Math.min(1,v*4);}}
+function renderPlan(){
+  const CUT=1.7,undo=[],tmp=new THREE.Box3(),bb=new THREE.Box3(),parts=[];
+  // 문은 모두 닫힌 모습으로
+  for(const d of roomDoors)parts.push(...d.parts);for(const v of Object.values(shelfObjs))for(const sg of v.segs)for(const en of sg.doors||[])parts.push(...en.parts);
+  parts.forEach(g=>setPart(g,0));scene.updateMatrixWorld(true);
+  scene.traverse(o=>{
+    if(o.isSprite||(o.userData&&o.userData.blind)||o===fHelp){if(o.visible){undo.push(()=>{o.visible=true;});o.visible=false;}return;}
+    if(!o.isMesh||!o.material||Array.isArray(o.material))return;const m=o.material;
+    if(m.color){const h=m.color.getHex();if(h===0xb98a55||h===0xe9e4d4||h===0xe2e6ec){undo.push(()=>{o.material=m;});o.material=new THREE.MeshBasicMaterial({color:0x8fd0f0,side:THREE.DoubleSide});}
+      else if(h===0xf2efe8){undo.push(()=>{o.material=m;});o.material=new THREE.MeshBasicMaterial({color:0xd9d3c5,side:THREE.DoubleSide});}} // 혜움다움 창가 흰 상판: 바닥과 구분되게 조금 진하게
+    if(o.material===m&&m.side!==THREE.DoubleSide){const sd=m.side;undo.push(()=>{m.side=sd;m.needsUpdate=true;});m.side=THREE.DoubleSide;m.needsUpdate=true;}
+    tmp.setFromObject(o);if(isFinite(tmp.min.x)&&tmp.max.y<3.5&&tmp.max.x-tmp.min.x<60)bb.union(tmp);});
+  // 1.7m 높이로 자른 단면을 색칠(벽·기둥 = 진회색, 유리·창 = 하늘색)
+  const caps=[];scene.traverse(o=>{if(!o.isMesh||!o.visible||!o.geometry||o.geometry.type!=='BoxGeometry')return;for(let p=o.parent;p;p=p.parent)if(!p.visible)return;
+    tmp.setFromObject(o);if(!(tmp.min.y<CUT&&tmp.max.y>CUT))return;const m=o.material;if(!m||!m.color)return;const hex=m.color.getHex();
+    let c=hex;if(m.transparent&&m.opacity<.9)c=0x8fd0f0;else if(hex===0xf3ecd8||hex===0xa9d8f2)c=0x5b616b;else if(hex===0xe2e6ec)c=0x8fd0f0;caps.push([tmp.min.x,tmp.max.x,tmp.min.z,tmp.max.z,c]);});
+  const capM=caps.map(([a,b,c,d,col])=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(b-a,d-c),new THREE.MeshBasicMaterial({color:col,side:THREE.DoubleSide}));m.rotation.x=-Math.PI/2;m.position.set((a+b)/2,CUT-.01,(c+d)/2);scene.add(m);return m;});
+  const pad=.3,x0=bb.min.x-pad,x1=bb.max.x+pad,z0=bb.min.z-pad,z1=bb.max.z+pad,PX=Math.min(150,3900/(x1-x0)),W=Math.round((x1-x0)*PX),H=Math.round((z1-z0)*PX);
+  const oc=new THREE.OrthographicCamera(x0,x1,-z0,-z1,0,CUT+1);oc.position.set(0,CUT,0);oc.up.set(0,0,-1);oc.lookAt(0,0,0);oc.updateProjectionMatrix();
+  const off=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});off.setPixelRatio(1);off.setSize(W,H,false);off.outputColorSpace=renderer.outputColorSpace;
+  const bg0=scene.background;scene.background=new THREE.Color(0xffffff);off.render(scene,oc);scene.background=bg0;
+  const cv=document.createElement('canvas');cv.width=W;cv.height=H;cv.getContext('2d').drawImage(off.domElement,0,0);off.dispose();off.forceContextLoss();
+  capM.forEach(m=>{scene.remove(m);m.geometry.dispose();m.material.dispose();});for(let i=undo.length-1;i>=0;i--)undo[i]();
+  parts.forEach(g=>setPart(g,g.userData.cur||0));
+  return {canvas:cv,x0,z0,PX,W,H};}
+// 평면도 그림(+경계선)은 한 번만 그려 두고, 종류·서가 고르기를 바꿀 때는 그 위에 번호·표만 다시 그림
+function guideBase(mw){
+  // 보기 필터·선택 강조는 잠시 끄고 그림
+  const prevF=fTag,prevSel=sel,hlv=hl&&hl.visible;fTag='';sel=null;if(hl)hl.visible=false;st.shelves.forEach(build);
+  const r=renderPlan();fTag=prevF;sel=prevSel;if(hl)hl.visible=hlv;st.shelves.forEach(build);
+  const sc=mw/r.W,mh=Math.round(r.H*sc),mc=document.createElement('canvas');mc.width=mw;mc.height=mh;const mg=mc.getContext('2d');
+  mg.imageSmoothingQuality='high';mg.drawImage(r.canvas,0,0,mw,mh);
+  {const id=mg.getImageData(0,0,mw,mh),d=id.data,n=mw*mh,L=new Float32Array(n),E=new Uint8Array(n);
+   for(let i=0;i<n;i++)L[i]=.299*d[i*4]+.587*d[i*4+1]+.114*d[i*4+2];
+   // 밝기 차이 + 색 차이(밝기가 같아도 색이 다르면 선): 혜움다움 창가 상판처럼 바닥과 밝기가 비슷한 곳도 경계가 보이게
+   const cd=(i,j)=>Math.abs(d[i*4]-d[j*4])+Math.abs(d[i*4+1]-d[j*4+1])+Math.abs(d[i*4+2]-d[j*4+2]);
+   for(let y=1;y<mh-1;y++)for(let x=1;x<mw-1;x++){const i=y*mw+x;if(8*L[i]-L[i-1]-L[i+1]-L[i-mw]-L[i+mw]-L[i-mw-1]-L[i-mw+1]-L[i+mw-1]-L[i+mw+1]>5||cd(i,i+1)>10||cd(i,i+mw)>10)E[i]=1;}
+   const a=150/255;for(let y=1;y<mh-1;y++)for(let x=1;x<mw-1;x++){const i=y*mw+x;if(!(E[i]|E[i-1]|E[i+1]|E[i-mw]|E[i+mw]|E[i-mw-1]|E[i-mw+1]|E[i+mw-1]|E[i+mw+1]))continue;
+     d[i*4]+=(96-d[i*4])*a;d[i*4+1]+=(104-d[i*4+1])*a;d[i*4+2]+=(118-d[i*4+2])*a;}
+   mg.putImageData(id,0,0);}
+  return {r,sc,mh,mc};}
+function makeGuide(kind,edit){const K=GKIND[kind],SL=gsel(kind);
+  const Wp=3508,Hp=2480,M=90,NAVY='#23408e',cv=document.createElement('canvas');cv.width=Wp;cv.height=Hp;const g=cv.getContext('2d');
+  const FT=(w,s)=>`${w} ${s}px "Noto Sans KR", Pretendard, sans-serif`;
+  g.fillStyle='#fff';g.fillRect(0,0,Wp,Hp);g.textBaseline='top';
+  g.fillStyle='#555';g.font=FT(500,44);g.fillText('운암초등학교 도서관'+(kind==='학생'?'':' · '+K.name),M,60);g.fillStyle=NAVY;g.font=FT(900,92);g.fillText('함박꽃북토리 안내도',M,110);
+  // 평면도 + 경계선(색이 바뀌는 곳에 얇은 진회색 선)
+  const mw=Wp-2*M,B=gBase||(gBase=guideBase(mw)),r=B.r,sc=B.sc,mh=B.mh,mc=B.mc,my=250;
+  g.drawImage(mc,M,my);g.strokeStyle='#cfd4dc';g.lineWidth=3;g.strokeRect(M,my,mw,mh);
+  const W2P=(X,Z)=>[M+(X-r.x0)*r.PX*sc,my+(Z-r.z0)*r.PX*sc],D2P=(x,y)=>{const [X,Z]=P(x,y);return W2P(X,Z);},U=S*r.PX*sc;
+  const pill=(x,y,t,size,mw=0)=>{g.font=FT(700,size);const w=Math.max(mw,g.measureText(t).width),h=size*.78,px=size*.55,py=size*.32;
+    g.beginPath();g.roundRect(x-w/2-px,y-h/2-py,w+2*px,h+2*py,h/2+py);g.fillStyle='#fff';g.fill();g.strokeStyle='#b9c0cc';g.lineWidth=3;g.stroke();
+    g.fillStyle='#1f2a44';g.textAlign='center';g.textBaseline='middle';g.fillText(t,x,y+size*.04);g.textAlign='left';g.textBaseline='top';};
+  const lead=(x,y,x2,y2)=>{g.strokeStyle='#8a93a3';g.lineWidth=4;g.beginPath();g.moveTo(x,y);g.lineTo(x2,y2);g.stroke();g.fillStyle='#8a93a3';g.beginPath();g.arc(x,y,9,0,Math.PI*2);g.fill();};
+  // 서가 번호 배지(같은 자리는 1·2처럼 하나로)
+  const show=s=>!SL.rm[s.k]&&(K.show(s)||s.k in SL.add);
+  const spots=new Map();for(const s of st.shelves){const on=show(s);if(!on&&!edit)continue;const v=shelfObjs[s.k];if(!v)continue;const k=s.zone+'|'+!!s.cab+'|'+!on+'|'+Math.round(v.mid.x*50)+'|'+Math.round(v.mid.z*50);
+    if(!spots.has(k))spots.set(k,{z:s.zone,cab:!!s.cab,ghost:!on,x:v.mid.x,zz:v.mid.z,nos:[],ks:[]});spots.get(k).nos.push(s.no);spots.get(k).ks.push(s.k);}
+  // 붙어 있는 수납장(같은 공간, 1.5m 안)은 배지 하나로: A·B·C… 연속이면 A–F
+  let SP=[...spots.values()];for(let i=0;i<SP.length;i++)for(let j=SP.length-1;j>i;j--){const a=SP[i],c=SP[j];if(a.cab&&c.cab&&!a.ghost&&!c.ghost&&a.z===c.z&&Math.hypot(a.x-c.x,a.zz-c.zz)<1.5){const n=a.nos.length+c.nos.length;a.x=(a.x*a.nos.length+c.x*c.nos.length)/n;a.zz=(a.zz*a.nos.length+c.zz*c.nos.length)/n;a.nos.push(...c.nos);a.ks.push(...c.ks);SP.splice(j,1);}}
+  const lab=ns=>{ns=[...ns].sort((p,q)=>isNaN(p)||isNaN(q)?p.localeCompare(q):p-q);if(ns.length>2&&ns.every((c,i)=>i===0||c.charCodeAt(0)===ns[i-1].charCodeAt(0)+1)&&isNaN(ns[0]))return ns[0]+'–'+ns[ns.length-1];return ns.join('·');};
+  SP.sort((p,q)=>p.ghost-q.ghost);const placed=[];for(const sp of SP){let [x,y]=W2P(sp.x,sp.zz);if(sp.nos.length===1)y+=(MAP_BDY[sp.z+' '+sp.nos[0]]||0)*U;if(sp.cab||sp.ghost)while(placed.some(([px,py])=>Math.hypot(px-x,py-y)<90))y+=100;placed.push([x,y]);sp.px=x;sp.py=y;}
+  cv._spots=[];for(const sp of SP){const x=sp.px,y=sp.py,t=lab(sp.nos),rr=t.length<3?34:46;cv._spots.push({x,y,r:rr,ks:sp.ks,ghost:sp.ghost,z:sp.z,t});g.beginPath();g.arc(x,y,rr,0,Math.PI*2);
+    if(sp.ghost){g.fillStyle='rgba(255,255,255,.85)';g.fill();g.setLineDash([10,8]);g.strokeStyle=ZONES[sp.z];g.lineWidth=5;g.stroke();g.setLineDash([]);g.fillStyle=ZONES[sp.z];}
+    else{g.fillStyle=ZONES[sp.z];g.fill();g.strokeStyle='#fff';g.lineWidth=5;g.stroke();g.fillStyle='#fff';}
+    g.font=FT(700,t.length<3?40:34);g.textAlign='center';g.textBaseline='middle';g.fillText(t,x,y+2);g.textAlign='left';g.textBaseline='top';}
+  // 공간 이름표(각 공간 정가운데, 모두 같은 크기)
+  const AREA=52,TOPROW=['준비실','도서관 복도','만화책']; // 위쪽 줄 세 이름표: 높이·크기 통일
+  g.font=FT(700,AREA);const TW=Math.max(...TOPROW.map(k=>g.measureText(k).width));const rowY=(()=>{const [,b1,,b2]=MAP_AREAS['도서관 복도'];return (D2P(0,b1)[1]+D2P(0,b2)[1])/2;})();
+  for(const [k,[a1,b1,a2,b2]] of Object.entries(MAP_AREAS)){const p1=D2P(a1,b1),p2=D2P(a2,b2),[dx,dy]=MAP_NUDGE[k]||[0,0],top=TOPROW.includes(k);pill((p1[0]+p2[0])/2+dx,top?rowY:(p1[1]+p2[1])/2+dy,k,AREA,top?TW:0);}
+  const spr={};scene.traverse(o=>{if(o.isSprite&&o.userData.t)spr[o.userData.t]=o.position;});
+  if(spr['대출·반납대'])pill(...W2P(spr['대출·반납대'].x,spr['대출·반납대'].z),'대출·반납대',AREA);
+  if(spr['출입구']){const [x,y]=W2P(spr['출입구'].x,spr['출입구'].z);pill(x,y+30,'출입구',AREA);}
+  if(spr['도서 반납함']){const [x,y]=W2P(spr['도서 반납함'].x,spr['도서 반납함'].z);lead(x,y,x,rowY-30);pill(x,rowY,'도서 반납함',32);}
+  if(spr['지금 여기 · 도서검색 PC']){const [x,y0]=W2P(spr['지금 여기 · 도서검색 PC'].x,spr['지금 여기 · 도서검색 PC'].z);lead(x,y0-38,x,y0-185);pill(x,y0-205,'도서검색 PC',32);}
+  // 번호 없는 자료 이름표(선으로 위치 표시)
+  const tag=(z,no,dxu,dyu,lx,ly,t)=>{const s=st.shelves.find(q=>q.zone===z&&q.no===no),v=s&&shelfObjs[s.k];if(!v)return;const [x0,y0]=W2P(v.mid.x,v.mid.z),x=x0+dxu*U,y=y0+dyu*U;lead(x,y,x+lx,y+ly);pill(x+lx,y+ly,t,32);};
+  
+  // 주제별 서가 위치: 분류 → 지도와 같은 번호 동그라미
+  const N=(z,...ns)=>ns.map(n=>[z,n]),G='일반도서';
+  const H='혜움다움',C='도서관 복도',J='준비실',T='대출·반납대';
+  const IDX_S=[['000 총류',G,N(G,'5')],['100 철학',G,N(G,'4')],['300 사회과학',G,N(G,'4','6')],['400 자연과학',G,N(G,'5','6')],['500 기술과학',H,N(H,'1')],
+    ['600 예술',H,N(H,'2')],['700 언어',G,[],null,'700 언어'],['800 문학',G,N(G,'7','8','9','10')],['900 역사',G,N(G,'9','10')],
+    ['그림책','그림책',N('그림책','1','2','3')],['만화책','만화책',N('만화책','1','2')],['신착도서','신착도서',N('신착도서','1','2','3')],['정기간행물','신착도서',N('신착도서','1')],['국어사전',G,[],null,'국어사전'],['영어 원서',G,[],null,'영어 원서']];
+  const IDX=kind==='학생'?IDX_S
+   :kind==='교직원'?[...IDX_S,['교직원 비문학',G,N(G,'1','2'),'800 제외'],['교직원 문학',J,N(J,'1')],['온책읽기',C,N(C,'1','2','3')],['DVD·비도서',H,N(H,'3','4')]]
+   :[['복본',H,N(H,'5'),'칠판 뒤'],['비어 있음',G,N(G,'12')],['창가 수납장',G,N(G,'3')],['DVD·비도서',H,N(H,'3','4')],
+    ['교직원 도서',G,[...N(G,'1','2'),...N(J,'1')]],['온책읽기',C,N(C,'1','2','3')],['영어 원서',G,N(G,'11'),'오른쪽 두 연'],
+    ['사물함',G,[...N(G,'A'),...N(H,'A','B','C')]],['준비실 장',J,N(J,'A','B','C','D','E','F')],['대출·반납대 장',T,N(T,'A','B')]];
+  {const SH=Object.fromEntries(st.shelves.map(q=>[q.zone+'|'+q.no,q.k]));
+   for(let i=IDX.length-1;i>=0;i--){const q=IDX[i];if(!q[2].length)continue;q[2]=q[2].filter(([z,n])=>!SL.rm[SH[z+'|'+n]]);if(!q[2].length&&!q[4])IDX.splice(i,1);}
+   const grp={};for(const s of st.shelves)if(s.k in SL.add&&!SL.rm[s.k]&&!K.show(s)){const l=SL.add[s.k]||'예비 서가';(grp[l]=grp[l]||[]).push(s);}
+   for(const [l,ss] of Object.entries(grp))IDX.push([l,ss[0].zone,ss.map(q=>[q.zone,q.no])]);}
+  // 서가 한 부분에 있는 자료는 번호 대신 기호(★ 국어사전 · ◆ 영어 원서 · ▲ 700 언어)로 정확한 자리에
+  const ICOL={}; // 표에만 쓰는 색(지금은 없음)
+  const SY={'국어사전':'★','영어 원서':'◆','700 언어':'▲'},MKNOTE={'국어사전':'일반도서 1 맨 아래 칸','영어 원서':'창가 바 테이블 아래','700 언어':'8·10 옆면'};
+  // 기호는 글꼴 대신 도형으로: 꼭짓점이 모두 테두리 원(안쪽 선)에 닿고 중심이 원 중심과 같음
+  const symDraw=(x,y,r,c,lw)=>{g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fillStyle='#fff';g.fill();g.strokeStyle=NAVY;g.lineWidth=lw;g.stroke();
+    const ri=r-lw/2,n=c==='★'?10:c==='◆'?4:3;g.beginPath();for(let i=0;i<n;i++){const a=-Math.PI/2+i*2*Math.PI/n,rr=c==='★'&&i%2?ri*.382:ri;i?g.lineTo(x+rr*Math.cos(a),y+rr*Math.sin(a)):g.moveTo(x+rr*Math.cos(a),y+rr*Math.sin(a));}
+    g.closePath();g.fillStyle=NAVY;g.fill();};
+  {const pt=(z,no,dxu,dyu)=>{const s=st.shelves.find(q=>q.zone===z&&q.no===no),v=s&&shelfObjs[s.k];if(!v)return null;const [x0,y0]=W2P(v.mid.x,v.mid.z);return [x0+dxu*U,y0+dyu*U];};
+   const has=m=>IDX.some(q=>q[4]===m),put=(q,c,dx=0)=>{if(q)symDraw(q[0]+dx,q[1],36,c,6);};
+   if(has('국어사전'))put(pt('일반도서','1',0,28),'★');if(has('영어 원서'))put(pt('일반도서','11',-47.8,MAP_BDY['일반도서 11']),'◆');
+   if(has('700 언어'))for(const n of ['8','10'])put(pt('일반도서',n,-58.75,0),'▲',-6);}
+  let ly=my+mh+60;g.fillStyle=NAVY;g.font=FT(800,72);g.textAlign='center';g.fillText(K.idxTitle,Wp/2,ly-16);g.textAlign='left';ly+=100;
+  {const rows=Math.max(4,Math.ceil(IDX.length/4)),cols=[];for(let c=0;c<IDX.length;c+=rows)cols.push(IDX.slice(c,c+rows)); // 한 줄에 4칸씩(학생용 4줄, 많으면 5줄), 페이지 폭·높이에 맞춰 글자를 최대한 크게
+   const lay=fs=>{const R=fs*.72,nf=fs*.82;g.font=FT(700,fs);const chip=cols.map(col=>Math.max(...col.map(q=>g.measureText(q[0]).width))+fs*1.6);
+     const cw=cols.map((col,c)=>Math.max(...col.map(q=>{let w=chip[c]+fs*1.25+q[2].length*(2*R+fs*.28);if(q[4])w+=2*R;if(q[3]){g.font=FT(500,nf);w+=g.measureText(q[3]).width+fs*.3;g.font=FT(700,fs);}return w;})));
+     const gap=fs*2.4;return {R,nf,chip,cw,gap,tot:cw.reduce((a,b)=>a+b,0)+gap*(cols.length-1)};};
+   let fs=60,L=lay(fs);while((L.tot>Wp-2*M-60||ly+(rows-1)*fs*(rows>4?2.05:2.3)+fs*1.6>Hp-40)&&fs>30){fs-=2;L=lay(fs);}
+   const {R,nf,chip,cw,gap,tot}=L,rh=fs*(rows>4?2.05:2.3);let x0=(Wp-tot)/2;g.textBaseline='middle';
+   cols.forEach((col,c)=>{col.forEach(([lab,z,bs,note,mk],r)=>{let x=x0;const y=ly+r*rh,cy=y+fs*.8;g.font=FT(700,fs);const bw=g.measureText(lab).width;
+       g.fillStyle=ZONES[z]||ICOL[z];g.beginPath();g.roundRect(x,y,bw+fs*1.1,fs*1.6,fs*.45);g.fill();g.fillStyle='#fff';g.fillText(lab,x+fs*.55,cy);x=x0+chip[c];
+       g.fillStyle='#8a93a3';g.font=FT(500,fs);g.fillText('→',x,cy);x+=fs*1.25;
+       for(const [bz,bn] of bs){g.beginPath();g.arc(x+R,cy,R,0,Math.PI*2);g.fillStyle=ZONES[bz]||ICOL[bz];g.fill();g.fillStyle='#fff';g.font=FT(700,bn.length>1?fs*.7:fs*.85);g.textAlign='center';g.fillText(bn,x+R,cy+1);g.textAlign='left';x+=2*R+fs*.28;}
+       if(note){g.fillStyle='#444';g.font=FT(500,nf);g.fillText(note,x+fs*.05,cy);}
+       if(mk)symDraw(x+R,cy,R,SY[mk],5);/* 기호만(설명 글 없음) */});x0+=cw[c]+gap;});
+   g.textBaseline='top';}
+  return cv;}
+document.getElementById('mkguide').onclick=async()=>{const b=document.getElementById('mkguide');b.disabled=true;b.textContent='만드는 중…';
+  await new Promise(r=>setTimeout(r,30));try{await document.fonts.load('700 40px "Noto Sans KR"');}catch(e){}
+  try{gBase=null;showGuide();document.getElementById('guide').hidden=false;}
+  catch(e){alert('안내도를 만들지 못했어요: '+e.message);}finally{b.disabled=false;b.textContent='안내도 만들기';}};
+function showGuide(){gCanvas=makeGuide(gKind,false);const url=gCanvas.toDataURL('image/png');document.getElementById('gpimg').src=url;
+  gView=gPick?makeGuide(gKind,true):gCanvas;document.getElementById('gimg').src=gPick?gView.toDataURL('image/png'):url;document.getElementById('gimg').classList.toggle('pick',gPick);
+  document.querySelectorAll('.gkind button').forEach(x=>{const on=x.dataset.g===gKind;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on);});}
+let gView=null,gPopSp=null;const gRedraw=()=>{try{showGuide();}catch(e){alert('안내도를 만들지 못했어요: '+e.message);}};
+const gPopHide=()=>{document.getElementById('gpop').hidden=true;gPopSp=null;};
+document.getElementById('gpick').onclick=()=>{gPick=!gPick;const b=document.getElementById('gpick');b.classList.toggle('on',gPick);b.setAttribute('aria-pressed',gPick);b.textContent=gPick?'고르기 끝':'서가 고르기';document.getElementById('gpickbar').hidden=!gPick;gPopHide();gRedraw();};
+document.getElementById('greset').onclick=()=>{GSEL[gKind]={add:{},rm:{}};gsSave();gPopHide();gRedraw();};
+document.getElementById('gimg').onclick=e=>{if(!gPick||!gView||!gView._spots)return;const im=e.currentTarget,rc=im.getBoundingClientRect(),k=gView.width/rc.width,x=(e.clientX-rc.left)*k,y=(e.clientY-rc.top)*k;
+  let best=null,bd=1e9;for(const sp of gView._spots){const d=Math.hypot(sp.x-x,sp.y-y);if(d<sp.r+20&&d<bd){bd=d;best=sp;}}gPopHide();if(!best)return;const SL=gsel(gKind);
+  if(best.ghost&&best.ks.every(q=>SL.rm[q])){best.ks.forEach(q=>delete SL.rm[q]);gsSave();gRedraw();return;} // 원래 있던 걸 뺀 경우는 바로 되돌림
+  if(best.ghost){gPopSp=best;const p=document.getElementById('gpop');document.getElementById('gpopt').textContent=best.z+' '+best.t+' 넣기';const inp=document.getElementById('gpopin');
+    const used=new Set(Object.values(GSEL).flatMap(o=>Object.values(o.add||{})).filter(Boolean));document.getElementById('gpoplist').innerHTML=[...used].map(u=>'<option value="'+u.replace(/[<&"]/g,'')+'">').join('');
+    inp.value=SL.add[best.ks[0]]||'';p.hidden=false;const w=p.offsetWidth,h=p.offsetHeight;p.style.left=Math.max(8,Math.min(innerWidth-w-8,e.clientX-w/2))+'px';p.style.top=Math.max(8,Math.min(innerHeight-h-8,e.clientY+16))+'px';inp.focus();}
+  else{for(const q of best.ks){if(q in SL.add)delete SL.add[q];else SL.rm[q]=1;}gsSave();gRedraw();}};
+document.getElementById('gpop').onsubmit=e=>{e.preventDefault();if(!gPopSp)return;const SL=gsel(gKind),l=document.getElementById('gpopin').value.trim();
+  for(const q of gPopSp.ks){if(SL.rm[q])delete SL.rm[q];else SL.add[q]=l;}gsSave();gPopHide();gRedraw();};
+document.getElementById('gpopx').onclick=gPopHide;
+document.querySelectorAll('.gkind button').forEach(x=>x.onclick=async()=>{if(x.dataset.g===gKind)return;gKind=x.dataset.g;document.querySelectorAll('.gkind button').forEach(y=>y.disabled=true);
+  await new Promise(r=>setTimeout(r,30));try{showGuide();}catch(e){alert('안내도를 만들지 못했어요: '+e.message);}finally{document.querySelectorAll('.gkind button').forEach(y=>y.disabled=false);}});
+document.getElementById('gclose').onclick=()=>{gPopHide();document.getElementById('guide').hidden=true;gBase=null;};
+document.getElementById('gprint').onclick=()=>{try{window.print();}catch(e){alert('이 화면에서는 인쇄 창을 열 수 없어요. PNG 저장 후 인쇄해 주세요.');}};
+let gCanvas=null;
+// 파일 저장: claude.ai 안에서는 downloads 기능으로(저장 확인 창), 그 밖(검색 PC에 파일로 넣은 경우)에서는 일반 다운로드
+async function saveFile(name,blob){let d=null;try{if(window.claude&&window.claude.use)d=await window.claude.use('downloads');}catch(e){}
+  if(d){try{await d.save({filename:name,data:blob});}catch(e){if(!e||e.code!=='declined')alert('저장하지 못했어요'+(e&&e.message?': '+e.message:''));}return;}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);}
+// A4 가로 PDF(안내도 그림 한 장)
+async function pdfFromCanvas(cv){const jb=await new Promise(r=>cv.toBlob(r,'image/jpeg',.92)),jpg=new Uint8Array(await jb.arrayBuffer()),W=842,H=595,enc=new TextEncoder(),parts=[],offs=[];let len=0;
+  const push=x=>{const b=typeof x==='string'?enc.encode(x):x;parts.push(b);len+=b.length;},obj=(n,body)=>{offs[n]=len;push(n+' 0 obj\n');body();push('\nendobj\n');};
+  push('%PDF-1.4\n');obj(1,()=>push('<< /Type /Catalog /Pages 2 0 R >>'));obj(2,()=>push('<< /Type /Pages /Kids [3 0 R] /Count 1 >>'));
+  obj(3,()=>push('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+W+' '+H+'] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>'));
+  obj(4,()=>{push('<< /Type /XObject /Subtype /Image /Width '+cv.width+' /Height '+cv.height+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+jpg.length+' >>\nstream\n');push(jpg);push('\nendstream');});
+  const cs='q '+W+' 0 0 '+H+' 0 0 cm /Im0 Do Q';obj(5,()=>push('<< /Length '+cs.length+' >>\nstream\n'+cs+'\nendstream'));
+  const xr=len;push('xref\n0 6\n0000000000 65535 f \n'+[1,2,3,4,5].map(n=>String(offs[n]).padStart(10,'0')+' 00000 n \n').join(''));push('trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n'+xr+'\n%%EOF');
+  return new Blob(parts,{type:'application/pdf'});}
+document.getElementById('gsave').onclick=async()=>{if(!gCanvas)return;const b=await new Promise(r=>gCanvas.toBlob(r,'image/png'));saveFile('함박꽃북토리_안내도_'+GKIND[gKind].file+'.png',b);};
+document.getElementById('gpdf').onclick=async()=>{if(!gCanvas)return;saveFile('함박꽃북토리_안내도_'+GKIND[gKind].file+'.pdf',await pdfFromCanvas(gCanvas));};
+
+/* 가구 옮기기 모드: 가구를 끌어서 옮기고(벽·서가·다른 가구와 겹치면 멈춤), 90°씩 돌림. 위치는 이 기기에 저장 */
+let moveMode=false,fSel=null,fDrag=null,obst=null;const FKEY='bookstory-furniture-v1';
+const ixm=v=>{if(v<=XN[0])return v;for(let i=1;i<XN.length;i++)if(v<=XN[i]){const t=(v-XN[i-1])/(XN[i]-XN[i-1]);return XO[i-1]+t*(XO[i]-XO[i-1]);}return v-XN[XN.length-1]+XO[XO.length-1];};
+const toData=(X,Z)=>[ixm(X/S+CX),yr(Z/S+CY)];
+const lvAt=(X,Z)=>{const [x,y]=toData(X,Z);return baseAt(x,y);};
+FURN.forEach(fu=>{fu.lv0=lvAt(fu.x0,fu.z0);});
+// 가구 기본 위치(2026-11-30 사서교사가 직접 옮긴 자리, 안내도 좌표 x·y + 돌린 각도°). '원래 위치로'는 이 자리로 돌아감
+const FDEF={"desk-green":[975,240,0],"desk-orange":[903.1,82.6,90],"desk-yellow":[934.6,-56.5,0],"monitor":[73.1,296.8,0],"pc-desk":[66.2,275.7,90],"pc-chair":[49.7,276.2,90],"round-table":[47.7,153,0],"cart-card":[426.1,162.4,0],"cart-1":[1017.6,143,0],"cart-2":[678.8,-61.7,0],"cart-3":[839.5,2,0],"truck-1":[472.3,16.5,0],"truck-2":[854.5,269.8,0]};
+FURN.forEach(fu=>{const q=FDEF[fu.id];if(!q)return;const [X,Z]=P(q[0],q[1]);fu.x0=X;fu.z0=Z;fu.r0=q[2]*Math.PI/180;fu.g.position.set(X,lvAt(X,Z)-fu.lv0,Z);fu.g.rotation.y=fu.r0;fu.g.updateMatrixWorld(true);});
+const fHelp=new THREE.BoxHelper(undefined,0xff7a1a);fHelp.visible=false;scene.add(fHelp);
+const fBox=fu=>{const b=new THREE.Box3();fu.g.updateMatrixWorld(true);fu.g.traverse(o=>{if(o.isMesh)b.expandByObject(o);});return b;};
+const fPlace=(fu,x,z,r)=>{fu.g.position.set(x,lvAt(x,z)-fu.lv0,z);fu.g.rotation.y=r;fu.g.updateMatrixWorld(true);};
+function getObst(){if(obst)return obst;obst=[];const b=new THREE.Box3();scene.traverse(o=>{if(!o.isMesh||o.userData.furn||!o.visible)return;let p=o;while(p){if(p.userData&&p.userData.furn)return;p=p.parent;}
+  b.setFromObject(o);if(!isFinite(b.min.x))return;const h=b.max.y-b.min.y;if(h>.3&&b.min.y<1&&b.max.y>.25&&(b.max.x-b.min.x)<30&&(b.max.z-b.min.z)<30)obst.push(b.clone());});return obst;}
+const hits=(fu,bb,skip)=>{const s=bb.clone().expandByVector(new THREE.Vector3(-.01,0,-.01));
+  for(const o of getObst())if(!skip.has(o)&&s.intersectsBox(o))return true;
+  for(const q of FURN)if(q!==fu&&!skip.has(q)&&s.intersectsBox(fBox(q)))return true;return false;};
+const startSkip=fu=>{const b=fBox(fu),sk=new Set();for(const o of getObst())if(b.intersectsBox(o))sk.add(o);for(const q of FURN)if(q!==fu&&b.intersectsBox(fBox(q)))sk.add(q);return sk;};
+const fHist=[];const fSnap=()=>FURN.map(fu=>[fu,fu.g.position.x,fu.g.position.z,fu.g.rotation.y]);
+const fPush=()=>{fHist.push(fSnap());if(fHist.length>50)fHist.shift();};
+const fUndo=()=>{const h=fHist.pop();if(!h){fmsg('되돌릴 것이 없어요');return;}h.forEach(([fu,x,z,r])=>fPlace(fu,x,z,r));fSave();if(fSel)fHelp.setFromObject(fSel.g);fmsg('한 단계 되돌렸어요');};
+const fSave=()=>{const d={};FURN.forEach(fu=>{const g=fu.g;if(Math.abs(g.position.x-fu.x0)>1e-4||Math.abs(g.position.z-fu.z0)>1e-4||Math.abs(g.rotation.y-fu.r0)>1e-4)d[fu.id]={x:+g.position.x.toFixed(4),z:+g.position.z.toFixed(4),r:+g.rotation.y.toFixed(4)};});try{localStorage.setItem(FKEY,JSON.stringify(d));}catch(e){}};
+try{const d=JSON.parse(localStorage.getItem(FKEY)||'{}');FURN.forEach(fu=>{const q=d[fu.id];if(q)fPlace(fu,q.x,q.z,q.r||0);});}catch(e){}
+const fmsg=t=>{document.getElementById('fmsg').textContent=t||'';};
+const fSelect=fu=>{fSel=fu;if(fu){fHelp.setFromObject(fu.g);fHelp.visible=true;fmsg(fu.name+' 선택됨');}else{fHelp.visible=false;fmsg('');}};
+document.getElementById('fmove').onclick=()=>{moveMode=!moveMode;const b=document.getElementById('fmove');b.textContent=moveMode?'옮기기 끝':'가구 옮기기';b.classList.toggle('pri',moveMode);
+  document.getElementById('fbar').hidden=!moveMode;if(moveMode){fmsg('끌어서 옮기세요. 5cm 격자에 맞춰 움직여요(Alt를 누르고 끌면 자유롭게). 벽이나 서가에 닿으면 멈춰요.');}else fSelect(null);};
+const fRotate=()=>{if(!fSel){fmsg('먼저 가구를 누르세요');return;}const g=fSel.g,r0=g.rotation.y,sk=startSkip(fSel);const snap=fSnap();fPlace(fSel,g.position.x,g.position.z,r0+Math.PI/2);
+  if(hits(fSel,fBox(fSel),sk)){fPlace(fSel,g.position.x,g.position.z,r0);fmsg('돌릴 자리가 없어요. 조금 옮긴 뒤 돌려 보세요');return;}fHist.push(snap);fHelp.setFromObject(g);fSave();fmsg(fSel.name+' 돌림');};
+document.getElementById('frot').onclick=fRotate;
+document.getElementById('freset').onclick=()=>{fPush();FURN.forEach(fu=>fPlace(fu,fu.x0,fu.z0,fu.r0));fSave();fSelect(null);fmsg('모두 기본 자리로 돌렸어요');};
+document.getElementById('fcopy').onclick=()=>{const out=FURN.map(fu=>{const g=fu.g,[x,y]=toData(g.position.x,g.position.z);return {id:fu.id,name:fu.name,x:+x.toFixed(1),y:+y.toFixed(1),rotDeg:Math.round(g.rotation.y*180/Math.PI)%360};});
+  const t=JSON.stringify({furniture:out},null,1);(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>fmsg('복사했어요. 채팅에 붙여 주세요'),()=>{prompt('아래 내용을 복사하세요',t);});};
+const fPick=e=>{const r=renderer.domElement.getBoundingClientRect();ray.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1),cam);};
+const fPlane=new THREE.Plane(new THREE.Vector3(0,1,0),0),fPt=new THREE.Vector3();
+renderer.domElement.addEventListener('pointerdown',e=>{if(!moveMode||e.button>0)return;fPick(e);const ms=[];FURN.forEach(fu=>fu.g.traverse(o=>{if(o.isMesh)ms.push(o);}));
+  const h=ray.intersectObjects(ms,false)[0];if(!h){return;}let p=h.object;while(p&&!p.userData.furn)p=p.parent;const fu=h.object.userData.furn||(p&&p.userData.furn);if(!fu)return;
+  e.stopImmediatePropagation();e.preventDefault();ctl.enabled=false;fSelect(fu);fPlane.constant=-(fu.g.position.y+fu.lv0);
+  if(!ray.ray.intersectPlane(fPlane,fPt))return;fDrag={snap:fSnap(),moved:false,fu,dx:fu.g.position.x-fPt.x,dz:fu.g.position.z-fPt.z,skip:startSkip(fu),id:e.pointerId};renderer.domElement.setPointerCapture(e.pointerId);},{capture:true});
+renderer.domElement.addEventListener('pointermove',e=>{if(!fDrag||e.pointerId!==fDrag.id)return;fPick(e);if(!ray.ray.intersectPlane(fPlane,fPt))return;
+  const {fu,dx,dz,skip}=fDrag,g=fu.g,ox=g.position.x,oz=g.position.z,r=g.rotation.y,G=e.altKey?0:.05,nx=G?Math.round((fPt.x+dx)/G)*G:fPt.x+dx,nz=G?Math.round((fPt.z+dz)/G)*G:fPt.z+dz; // 5cm 격자에 맞춰 옮김(Alt 누르면 자유롭게)
+  for(const [x,z] of [[nx,nz],[nx,oz],[ox,nz]]){fPlace(fu,x,z,r);if(!hits(fu,fBox(fu),skip))break;fPlace(fu,ox,oz,r);}if(g.position.x!==ox||g.position.z!==oz)fDrag.moved=true;
+  fHelp.setFromObject(g);});
+const fEnd=e=>{if(!fDrag)return;try{renderer.domElement.releasePointerCapture(fDrag.id);}catch(_){}if(fDrag.moved){fHist.push(fDrag.snap);if(fHist.length>50)fHist.shift();}fDrag=null;ctl.enabled=true;fSave();};
+renderer.domElement.addEventListener('pointerup',fEnd);renderer.domElement.addEventListener('pointercancel',fEnd);
+addEventListener('keydown',e=>{if(!moveMode||typing(e))return;if(e.code==='KeyT'&&!e.ctrlKey&&!e.metaKey){e.preventDefault();fRotate();}else if(e.code==='KeyZ'&&(e.ctrlKey||e.metaKey)){e.preventDefault();fUndo();}});
+document.getElementById('fundo').onclick=fUndo;
+
+/* keyboard: WASD/방향키 이동, Q/E 돌리기, R/F 기울이기, +/-·Z/X 확대·축소, Space/0 전체 보기, Shift 빠르게 */
+const keys=new Set();let lastT=performance.now();
+const typing=e=>{const t=e.target;return t&&(t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));};
+const KEYMAP={KeyW:1,ArrowUp:1,KeyS:1,ArrowDown:1,KeyA:1,ArrowLeft:1,KeyD:1,ArrowRight:1,KeyQ:1,KeyE:1,KeyR:1,KeyF:1,Equal:1,NumpadAdd:1,Minus:1,NumpadSubtract:1,KeyZ:1,KeyX:1};
+addEventListener('keydown',e=>{if(typing(e)||e.ctrlKey||e.metaKey||e.altKey)return;
+  if(e.code==='Space'||e.code==='Digit0'||e.code==='Numpad0'){e.preventDefault();document.getElementById('all').click();return;}
+  if(KEYMAP[e.code]){e.preventDefault();keys.add(e.code);fly=null;}
+  if(e.key==='Shift')keys.add('Shift');});
+addEventListener('keyup',e=>{keys.delete(e.code);if(e.key==='Shift')keys.delete('Shift');});
+addEventListener('blur',()=>keys.clear());
+function keyMove(dt){if(!keys.size||(keys.size===1&&keys.has('Shift')))return;
+  const k=c=>keys.has(c),sp=k('Shift')?2.5:1,off=cam.position.clone().sub(ctl.target),dist=off.length();
+  const fw=new THREE.Vector3(-off.x,0,-off.z).normalize(),rt=new THREE.Vector3(-fw.z,0,fw.x),mv=new THREE.Vector3();
+  const v=Math.max(2,dist*.6)*sp*dt;
+  if(k('KeyW')||k('ArrowUp'))mv.add(fw);if(k('KeyS')||k('ArrowDown'))mv.sub(fw);
+  if(k('KeyD')||k('ArrowRight'))mv.add(rt);if(k('KeyA')||k('ArrowLeft'))mv.sub(rt);
+  if(mv.lengthSq()){mv.normalize().multiplyScalar(v);cam.position.add(mv);ctl.target.add(mv);}
+  const sph=new THREE.Spherical().setFromVector3(off);
+  const rot=1.4*sp*dt;if(k('KeyQ'))sph.theta-=rot;if(k('KeyE'))sph.theta+=rot;
+  const tl=.9*sp*dt;if(k('KeyR'))sph.phi-=tl;if(k('KeyF'))sph.phi+=tl;sph.phi=Math.min(ctl.maxPolarAngle,Math.max(.05,sph.phi));
+  const zf=Math.pow(1.8,sp*dt);if(k('Equal')||k('NumpadAdd')||k('KeyZ'))sph.radius/=zf;if(k('Minus')||k('NumpadSubtract')||k('KeyX'))sph.radius*=zf;
+  sph.radius=Math.min(ctl.maxDistance,Math.max(ctl.minDistance,sph.radius));
+  cam.position.copy(ctl.target).add(new THREE.Vector3().setFromSpherical(sph));}
+
+new ResizeObserver(()=>{const w=box.clientWidth,h=box.clientHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();}).observe(box);
+renderer.setAnimationLoop(now=>{
+  {const dt=Math.min(.05,(now-lastT)/1000);lastT=now;keyMove(dt);}
+  if(fly){const k=Math.min(1,(now-fly.s)/700),e=1-(1-k)**3;cam.position.lerpVectors(fly.p0,fly.p,e);ctl.target.lerpVectors(fly.t0,fly.t,e);if(k>=1)fly=null;}
+  if(hl&&!reduce){hl.material.opacity=.55+.4*Math.abs(Math.sin(now/320));}
+  const step=g=>{const u=g.userData;if(u.cur===u.to)return;u.cur=reduce?u.to:u.cur+(u.to-u.cur)*.12;if(Math.abs(u.cur-u.to)<.003)u.cur=u.to;
+    if(u.ax==='y')g.rotation.y=u.o*u.cur;else if(u.ax==='x')g.rotation.x=u.o*u.cur;else if(u.ax==='t'){g.position.x=u.bx+u.dx*u.cur;g.position.z=u.bz+u.dz*u.cur;}
+    else{g.position.x=u.c0+(u.o-u.c0)*u.cur;if(u.z0!==undefined)g.position.z=u.z0+u.dz*Math.min(1,u.cur*4);}};
+  for(const v of Object.values(shelfObjs))for(const sg of v.segs)for(const en of sg.doors||[])en.parts.forEach(step);
+  for(const d of roomDoors)d.parts.forEach(step);
+  for(const bl of BLINDS){const t=bl.sc[bl.st];if(bl.cur!==t){bl.cur=reduce?t:bl.cur+(t-bl.cur)*.15;if(Math.abs(bl.cur-t)<.002)bl.cur=t;bl.g.scale.y=bl.cur;}}
+  {const far=innerWidth<700&&cam.position.distanceTo(ctl.target)>22;for(const m of minorLabels)m.visible=!far;}
+  ctl.update();renderer.render(scene,cam);
+});
+
+/* ---------- panel ---------- */
+const $=id=>document.getElementById(id);
+function chips(){
+  $('filt').innerHTML=FILTERS.map(([k,t])=>`<button data-f="${k}" class="${k===fTag?'on':''}" aria-pressed="${k===fTag}">${t}</button>`).join('');
+  $('chips').innerHTML=Object.keys(ZONES).map(z=>{const l=st.shelves.filter(s=>(s.zone||'일반도서')===z&&(!fTag||TAGS(s).includes(fTag)));if(!l.length)return '';
+    return `<div class="zone"><h3><i style="background:${ZONES[z]}"></i>${esc(z)}</h3><div class="zc">`+l.map(s=>`<button class="chip${s.k===sel?' on':''}${s.use?'':' off'}" data-k="${s.k}"><b style="color:${s.k===sel?'#fff':ZONES[z]}">${esc(s.no)}</b>${esc(s.name)}</button>`).join('')+'</div></div>';}).join('');
+}
+$('filt').onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;fTag=b.dataset.f;st.shelves.forEach(build);showTarget();chips();};
+$('chips').onclick=e=>{const b=e.target.closest('[data-k]');if(b)select(b.dataset.k,true);};
+function select(k,fc){
+  const prev=sel;sel=k;
+  if(prev!==k)side='front';
+  if(target&&target.k!==k)target=null;
+  build(sh(prev));build(sh(k));showTarget();
+  chips();editor();front();out();
+  if(fc)focus(sh(k));
+}
+function editor(){
+  const s=sh(sel),d=dims(s,side);
+  $('fNo').value=s.no;$('fName').value=s.name;
+  $('fZone').innerHTML=Object.keys(ZONES).map(z=>`<option${(s.zone||'일반도서')===z?' selected':''}>${esc(z)}</option>`).join('');
+  $('fArea').textContent='위치: '+s.area+(s.arc?' · 둥근 서가(바깥쪽에서 보고 왼쪽부터 1연)':'')+(s.both||s.end?` · 지금 고치는 면:${sideName(s,side)}`:'');
+  $('vYeon').textContent=d.yeon;$('vDan').textContent=d.dan;
+  $('fBoth').checked=!!s.both;$('fBoth').disabled=!!s.arc;$('fUse').checked=s.use;$('fTop').checked=st.top;
+
+}
+function changed(rebuildAll){
+  const s=sh(sel);
+  if(rebuildAll)st.shelves.forEach(build);else build(s);
+  showTarget();chips();editor();front();out();save();
+}
+document.querySelectorAll('.step button').forEach(b=>b.onclick=()=>{
+  const d=dims(sh(sel),side),k=b.dataset.k;d[k]=Math.max(1,Math.min(k==='dan'?8:20,d[k]+ +b.dataset.d));if(target&&target.k===sel)target=null;changed();
+});
+$('fNo').oninput=e=>{sh(sel).no=e.target.value.trim().slice(0,4)||'?';build(sh(sel));chips();front();out();save();};
+$('fZone').onchange=e=>{sh(sel).zone=e.target.value;changed();};
+$('fName').oninput=e=>{sh(sel).name=e.target.value.slice(0,24);chips();front();out();save();};
+$('fBoth').onchange=e=>{sh(sel).both=e.target.checked;if(side==='back')side='front';changed();};
+
+$('fUse').onchange=e=>{sh(sel).use=e.target.checked;changed();};
+$('fTop').onchange=e=>{st.top=e.target.checked;changed(true);};
+
+function front(){
+  const s=sh(sel),d=dims(s,side);
+  const opts=[['front',s.fl?s.fl[0]:'앞면']];if(s.both)opts.push(['back',s.fl?s.fl[1]:'뒷면']);if(s.end)opts.push(['end',s.end.label?'옆면 · '+s.end.label:'옆면 (혜움다움 쪽)']);
+  $('sides').innerHTML=opts.length>1?opts.map(o=>`<button data-b="${o[0]}" class="${side===o[0]?'on':''}">${o[1]}</button>`).join(''):'';
+  const cw=64,ch=40,lx=s.ro&&side==='front'?78:40,ty=28,W=lx+d.yeon*cw+8,Hh=ty+d.dan*ch+8;
+  let g=`<svg viewBox="0 0 ${Math.max(W,180)} ${Hh}" role="img" aria-label="${esc(s.zone||'')} ${esc(s.no)}번 서가${sideName(s,side)} 정면">`;
+  g+=`<rect x="${lx-4}" y="${ty-4}" width="${d.yeon*cw+8}" height="${d.dan*ch+8}" rx="4" fill="#d9b17a"/>`;
+  for(let i=1;i<=d.yeon;i++)g+=`<text x="${lx+(i-.5)*cw}" y="17" text-anchor="middle" font-size="14" font-weight="700" fill="currentColor">${i}연</text>`;
+  for(let r=0;r<d.dan;r++){const j=st.top?r+1:d.dan-r;
+    const rn=rowName(s,side,j);
+    const canRow=side==='front'&&!s.arc;
+    g+=`<g${canRow?` class="rowlab" data-j="${j}" style="cursor:pointer"`:''}><rect x="0" y="${ty+r*ch}" width="${lx-6}" height="${ch}" fill="transparent"/><text x="${lx-10}" y="${ty+(r+.5)*ch+(rn?0:5)}" text-anchor="end" font-size="14" font-weight="700" fill="currentColor"${canRow?' text-decoration="underline"':''}>${j}단</text>`;
+    if(rn)g+=`<text x="${lx-10}" y="${ty+(r+.5)*ch+15}" text-anchor="end" font-size="11" fill="currentColor" opacity=".7">${esc(rn)}</text>`;
+    g+='</g>';
+    const mg=isMerge(s,side,j);
+    if(mg){const on=target&&target.k===s.k&&target.j===j&&target.side===side;
+      g+=`<rect class="cell" data-i="1" data-j="${j}" x="${lx+2}" y="${ty+r*ch+2}" width="${d.yeon*cw-4}" height="${ch-4}" rx="3" fill="${on?'#ff7a1a':'#fbf6ec'}" stroke="#23408e" stroke-width="1.2"/>`;continue;}
+    for(let i=1;i<=d.yeon;i++)for(const h of isSplit(s,side,j,i)?[0,1]:[null]){
+      if(isVM(s,side,i)){if(r===0){const on=target&&target.k===s.k&&target.i===i&&target.side===side;g+=`<rect class="cell" data-i="${i}" data-j="1" x="${lx+(i-1)*cw+2}" y="${ty+2}" width="${cw-4}" height="${d.dan*ch-4}" rx="3" fill="${on?'#ff7a1a':'#fbf6ec'}" stroke="#23408e" stroke-width="1.2"/>`;}continue;}
+      const x0=lx+(i-1)*cw+2+(h?(cw-4)/2+1:0),wd=h==null?cw-4:(cw-4)/2-1;
+      if(side==='front'&&isBlk(s,i,fromBottom(s.dan,j))){g+=`<rect x="${x0}" y="${ty+r*ch+2}" width="${wd}" height="${ch-4}" rx="3" fill="#e5e7eb" stroke="#c9a227" stroke-width="1.5" stroke-dasharray="4 3"/><text x="${x0+wd/2}" y="${ty+r*ch+ch/2+4}" text-anchor="middle" font-size="11" fill="#6b7280">${blkLabel(s,i,fromBottom(s.dan,j))}</text>`;continue;}
+      const on=target&&target.k===s.k&&target.i===i&&target.j===j&&target.side===side&&(target.h??null)===h;
+      g+=`<rect class="cell" data-i="${i}" data-j="${j}"${h==null?'':` data-h="${h}"`} x="${x0}" y="${ty+r*ch+2}" width="${wd}" height="${ch-4}" rx="3" fill="${on?'#ff7a1a':'#fbf6ec'}" stroke="#23408e" stroke-width="1.2"/>`;}}
+  $('front').innerHTML=g+'</svg>';
+  if(side==='front'&&!s.arc){let h='<h3>단별 칸 모양</h3>';
+    for(let r=0;r<d.dan;r++){const j=st.top?r+1:d.dan-r,o=rowOpt(s,side,j),m=o.merge?'merge':o.split?'split':'none';
+      h+=`<div class="rc"><b>${j}단</b>`+[['none','연마다 1칸'],['split','연마다 2칸'],['merge','통째로 1칸']].map(x=>`<button data-rj="${j}" data-m="${x[0]}" class="${m===x[0]?'on':''}">${x[1]}</button>`).join('')+'</div>';}
+    $('rowctl').innerHTML=h;}else $('rowctl').innerHTML='';
+  $('result').innerHTML=target&&target.k===s.k?`<b>${esc(s.zone||'')} ${s.cab?esc(s.no)+' '+esc(s.cab):esc(s.no)+'번 서가'}${sideName(s,target.side)} · ${isVM(s,target.side,target.i)?`${target.i}연 (한 칸짜리 장)`:`${isMerge(s,target.side,target.j)?'':`${target.i}연${s.yn&&target.side==='front'&&s.yn[target.i]?'('+esc(s.yn[target.i])+')':''} · `}${target.j}단`}${(n=>n?`(${esc(n)})`:'')(rowName(s,target.side,target.j))}${target.h==null?'':target.h?' 오른쪽 칸':' 왼쪽 칸'}</b>${esc(s.name)} · ${esc(s.area)}`:'칸을 누르면 학생 화면처럼 3D 모형에 표시돼요.';
+}
+$('sides').onclick=e=>{const b=e.target.closest('[data-b]');if(!b)return;side=b.dataset.b;
+  if(target&&target.side!==side)target=null;showTarget();editor();front();focus(sh(sel));};
+$('rowctl').onclick=e=>{const bt=e.target.closest('[data-rj]');if(!bt)return;
+  const s=sh(sel),j=+bt.dataset.rj,b=fromBottom(s.dan,j);s.ro=s.ro||{};const o=s.ro[b]||{};
+  delete o.split;delete o.merge;if(bt.dataset.m!=='none')o[bt.dataset.m]=true;
+  if(Object.keys(o).length)s.ro[b]=o;else delete s.ro[b];
+  if(!Object.keys(s.ro).length)delete s.ro;
+  if(target&&target.k===sel&&target.j===j)target=null;changed();};
+$('front').onclick=e=>{
+  const rl=e.target.closest('.rowlab');
+  if(rl){const s=sh(sel),b=fromBottom(s.dan,+rl.dataset.j);s.ro=s.ro||{};const o=s.ro[b]||{};
+    if(o.merge){delete o.merge;}else if(o.split){delete o.split;o.merge=true;}else o.split=true;
+    if(Object.keys(o).length)s.ro[b]=o;else delete s.ro[b];
+    if(!Object.keys(s.ro).length)delete s.ro;
+    if(target&&target.k===sel&&target.j===+rl.dataset.j)target=null;
+    changed();return;}
+  const c=e.target.closest('.cell');if(!c)return;
+  target={k:sel,i:+c.dataset.i,j:+c.dataset.j,side,h:c.dataset.h==null?null:+c.dataset.h};showTarget();front();focus(sh(sel));};
+
+function out(){
+  const data={version:1,unit:'1칸=60cm 기준 안내도 좌표',danFromTop:st.top,shelves:st.shelves.map(s=>({zone:s.zone||'',no:s.no,kind:s.cab?(s.cab==='캐비넷'?'cabinet':'locker'):'shelf',name:s.name,area:s.area,use:s.use,both:!!s.both,yeon:s.yeon,dan:s.dan,...(s.end?{end:{at:'W',...s.end}}:{}),...(s.lift?{liftDan:s.lift}:{}),...(s.fl?{faceLabels:s.fl}:{}),...(s.ro?{rowOptionsFromBottom:s.ro}:{}),...(s.plain?{noSplitYeon:s.plain}:{}),...(s.vm?{wholeYeon:s.vm}:{}),...(s.xs?{extraSplitRowsFromBottom:s.xs}:{}),...(s.yw?{yeonWidthRatio:s.yw}:{}),...(s.yn?{yeonNotes:s.yn}:{}),tags:TAGS(s),...(s.cn?{cellNotes:s.cn}:{}),...(s.uh?{rowHeightScale:s.uh}:{}),...(s.door?{door:s.door}:{}),...(s.blk?{blockedCells:s.blk}:{}),...(s.fo?{faceOut:true}:{}),...(s.fd?{fullDepth:true}:{}),...(s.rh?{rowHeightsFromBottom:s.rh}:{}),...(s.dc?{doorColors:JSON.parse(JSON.stringify(s.dc,(k,v)=>typeof v==='number'&&k!=='b'?'#'+v.toString(16).padStart(6,'0'):v))}:{}),...(s.arc?{arc:s.arc}:{rect:s.r,face:s.f})}))};
+  $('out').value=JSON.stringify(data);
+}
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('out').value);$('msg').textContent='복사했어요';}catch(e){$('out').select();$('msg').textContent='글상자를 길게 눌러 복사해 주세요';}};
+let armed=false;
+$('reset').onclick=()=>{
+  if(!armed){armed=true;$('reset').textContent='한 번 더 누르면 초기화';$('msg').textContent='';setTimeout(()=>{armed=false;$('reset').textContent='처음 값으로';},3000);return;}
+  armed=false;$('reset').textContent='처음 값으로';
+  st={top:true,shelves:DEF.map(o=>({...o,...(o.end?{end:{...o.end}}:{})}))};target=null;side='front';save();st.shelves.forEach(build);showTarget();select(sel,false);$('msg').textContent='처음 값으로 되돌렸어요';
+};
+chips();editor();front();out();
+
+/* ---------- 검색 PC 학생용 보기 (?kiosk=1): 받은 위치의 서가를 강조 ---------- */
+if(KIOSK){
+  const panel=document.querySelector('.panel');
+  const apply=m=>{hiSet.clear();
+    const list=m?st.shelves.filter(s=>(s.zone||'일반도서')===m.zone&&!s.cab&&(m.nos||[]).map(String).includes(String(s.no))):[];
+    if(!list.length){panel.classList.add('off');target=null;sel='';st.shelves.forEach(build);showTarget();unfade();const h=home();flyTo(h.p,h.t);return;}
+    list.forEach(s=>hiSet.add(s.k));const s=list[0];
+    side=(m.exact&&m.exact.side)||'front';target=m.exact?{k:s.k,i:m.exact.i,j:m.exact.j,side,h:m.exact.h??null}:null;
+    sel=s.k;st.shelves.forEach(build);showTarget();editor();front();panel.classList.remove('off');
+    panel.classList.toggle('noexact',!m.exact);
+    if(list.length===1||m.exact)focus(s);else{const c=new THREE.Vector3();list.forEach(q=>{const v=shelfObjs[q.k];c.add(new THREE.Vector3(v.mid.x,0,v.mid.z));});c.divideScalar(list.length);unfade();flyTo(c.clone().add(new THREE.Vector3(0,8,6)),c);}
+    $('result').innerHTML='<b>'+esc(m.label||'')+'</b>'+(list.length>1?'<br><small>주황색 서가 '+list.length+'곳 중 한 곳에 있어요.</small>':'')+(m.exact?'':'<br><small>서가 안에서는 청구기호 순서대로 꽂혀 있어요.</small>');};
+  const fromHash=()=>{let m=null;try{if(location.hash.length>1)m=JSON.parse(decodeURIComponent(location.hash.slice(1)));}catch(e){}apply(m);};
+  addEventListener('message',e=>{if(e.origin!==location.origin)return;const d=e.data;if(d&&d.type==='bs-locate')apply(d.loc);});
+  addEventListener('hashchange',fromHash);fromHash();
+  let lastPing=0;const ping=()=>{const n=Date.now();if(n-lastPing<1000)return;lastPing=n;try{parent.postMessage({type:'bs-activity'},location.origin);}catch(e){}};
+  ['pointerdown','pointermove','wheel','touchstart','keydown'].forEach(ev=>addEventListener(ev,ping,{passive:true}));
+}
+}
+</script>
+</body>
+</html>
