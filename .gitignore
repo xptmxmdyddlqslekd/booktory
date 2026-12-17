@@ -1,0 +1,39 @@
+# ─────────────────────────────────────────────
+# 학생 개인 자료는 절대 올리지 않기
+# (이용자 목록·대출 기록·출석/배지 백업·옛 설치본)
+# 여기 적힌 파일은 GitHub Desktop 변경 목록에 아예 안 나와요.
+# 올려도 되는 자료 파일: catalog.json(책 정보), site-data.json, locate.json
+# ─────────────────────────────────────────────
+
+# 옛 검색 PC 설치본(학생 자료가 파일 안에 들어 있음)
+library.html
+library*.html
+
+# DLS에서 내려받은 대출 기록·이용자 목록·장서 원본
+*.xls
+*.xlsx
+*.xlsm
+*.csv
+*.tsv
+*이용자*
+*대출*
+*회원*
+
+# 출석·배지 백업, 전체 백업
+북토리_*
+*backup*
+*Backup*
+*백업*
+backup/
+bookstory-backup*.json
+
+# 크롬 프로필·임시 파일
+profile/
+chrome-profile/
+User Data/
+*.zip
+*.tmp
+~$*
+Thumbs.db
+desktop.ini
+.DS_Store

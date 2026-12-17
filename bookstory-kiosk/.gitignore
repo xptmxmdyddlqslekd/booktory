@@ -1,6 +1,0 @@
-# 학생 기록이 든 파일은 올리지 않기
-library.html
-*.xls
-*.xlsx
-*.csv
-북토리_*.json
