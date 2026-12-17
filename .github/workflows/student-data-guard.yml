@@ -1,0 +1,13 @@
+name: 학생 자료 검사
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: 학생 개인 자료가 올라오지 않았는지 검사
+        run: bash .github/scripts/check-student-data.sh
