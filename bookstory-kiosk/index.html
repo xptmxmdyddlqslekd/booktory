@@ -425,7 +425,7 @@ body.class-lock .scan-hint{visibility:hidden}body.class-lock .news-count{display
 #home{overflow-x:clip}
 /* 기록 화면 왼쪽 아래 링크: 한 가지 색 */
 .sidebar .sidebar-bottom>a,.sidebar .sidebar-bottom>button{color:var(--blue)!important}
-.sidebar .sidebar-bottom>#back-home{color:var(--navy)!important}
+
 /* 팝업이 뜨면 뒤 배경을 살짝 흐리게 (지원 안 되는 브라우저는 어둡게만) */
 dialog::backdrop{-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}
 /* 휴대폰 */
@@ -534,6 +534,16 @@ dialog::backdrop{-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}
 
 /* PR11: 온라인 공개 */
 .cloud-box button:disabled{opacity:.4;cursor:not-allowed}.cloud-box{border:2px solid #b9cdf5;background:#f5f9ff}.cloud-state{margin:6px 0;font-weight:700;color:#1d3f8a;font-size:14px}.cloud-state.warn{color:#a11d1d}.cloud-pre{max-height:260px;overflow:auto;background:#0f1b2d;color:#d7e3ff;font-size:11px;padding:10px;border-radius:8px;white-space:pre-wrap}
+
+/* 기록 화면: 큰 '처음 화면' 버튼 (왼쪽 아래, 스크롤해도 보임) */
+.sidebar>.home-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:58px;margin:16px 0 0;padding:10px 12px;border:0;border-radius:14px;background:var(--blue);color:#fff;font-size:19px;font-weight:800;box-shadow:0 6px 16px rgba(32,92,220,.28);cursor:pointer}
+.sidebar>.home-btn:hover{filter:brightness(1.06)}
+.sidebar>.home-btn:active{transform:translateY(1px)}
+@media(min-width:1600px){.sidebar>.home-btn{min-height:68px;font-size:23px}}
+@media(max-width:850px){
+ .sidebar>.home-btn{position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:30;width:auto;min-height:50px;margin:0;padding:0 20px;font-size:17px;box-shadow:0 6px 18px rgba(20,40,90,.35)}
+ .workspace{padding-bottom:84px!important}
+}
 </style></head><body>
 <main id="home">
  <div class="welcome-copy"><a class="brand" href="#" tabindex="-1"><img class="emblem" src="assets/98154c16dd.png" alt=""><span>운암초등학교<br><strong>함박꽃북토리</strong></span></a>
@@ -542,7 +552,7 @@ dialog::backdrop{-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}
  <div class="welcome-art"><div class="art-label"><span class="tiny-dot"></span>함박꽃북토리 이야기</div><div class="art-bottom"><span>작은 책 한 권에서 시작된</span><strong>우리들의 커다란 기록</strong><p id="home-record"></p></div><div class="art-veil"></div><div class="art-panel"><div id="home-clock" class="art-clock" aria-live="off"><span class="t"><small id="clk-ap"></small><span id="clk-hm"></span></span><span id="clk-d" class="d"></span></div><div id="q-box" class="sbox" role="search"><div class="sbox-top"><span class="sbox-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="M15.5 15.5 21 21"></path></svg></span><b>독서로에서 책 찾기</b><a id="search-home" class="sbox-direct">독서로 바로가기 ↗</a></div><div class="sbox-row"><input id="q-home" type="text" inputmode="search" autocomplete="off" spellcheck="false" placeholder="책 제목이나 작가 이름을 써 보세요" aria-label="책 제목이나 작가 이름"><button id="q-go" type="button">찾기</button></div><small class="sbox-note">제목·작가로 찾고, 대출할 수 있는지도 확인해요</small><button id="loc-home" class="sbox-loc" type="button"><span class="loc-pin" aria-hidden="true">📍</span><span><b>책 위치 찾기</b><small>독서로에서 본 등록번호를 넣으면 서가를 알려 줘요</small></span></button><div id="q-sugg" class="sugg" hidden=""></div></div><div id="q-reco" class="reco"></div></div></div>
 </main>
 <div id="app" hidden="">
- <aside class="sidebar"><div class="brand"><img class="emblem" src="assets/98154c16dd.png" alt=""><span>운암초등학교<br><strong>함박꽃북토리</strong></span></div><p class="nav-caption">우리 도서관 기록</p><nav id="tabs" role="tablist" aria-label="도서관 기록 메뉴" aria-orientation="vertical"><button id="tab-overview" role="tab" aria-controls="overview" aria-selected="true" data-tab="overview"><span aria-hidden="true">▦</span>한눈에 보기</button><button id="tab-class" role="tab" aria-controls="class" aria-selected="false" tabindex="-1" data-tab="class"><span aria-hidden="true">▥</span>우리 반 이야기</button><button id="tab-books" role="tab" aria-controls="books" aria-selected="false" tabindex="-1" data-tab="books"><span aria-hidden="true">▤</span>인기 책</button></nav><div class="sidebar-bottom"><button id="news-side" class="side-news" type="button">📢 도서관 소식</button><button id="mine-side" class="side-mine" type="button">▮ 출석 체크 · 내 기록</button><button id="lucky-side" class="side-lucky" type="button">? 오늘의 책 뽑기</button><a id="search-side">독서로에서 책 찾기 <span aria-hidden="true">↗</span></a><button id="back-home">← 처음 화면으로</button><p>15초 동안 조작이 없으면<br>처음 화면으로 돌아가요.</p></div></aside>
+ <aside class="sidebar"><div class="brand"><img class="emblem" src="assets/98154c16dd.png" alt=""><span>운암초등학교<br><strong>함박꽃북토리</strong></span></div><p class="nav-caption">우리 도서관 기록</p><nav id="tabs" role="tablist" aria-label="도서관 기록 메뉴" aria-orientation="vertical"><button id="tab-overview" role="tab" aria-controls="overview" aria-selected="true" data-tab="overview"><span aria-hidden="true">▦</span>한눈에 보기</button><button id="tab-class" role="tab" aria-controls="class" aria-selected="false" tabindex="-1" data-tab="class"><span aria-hidden="true">▥</span>우리 반 이야기</button><button id="tab-books" role="tab" aria-controls="books" aria-selected="false" tabindex="-1" data-tab="books"><span aria-hidden="true">▤</span>인기 책</button></nav><div class="sidebar-bottom"><button id="news-side" class="side-news" type="button">📢 도서관 소식</button><button id="mine-side" class="side-mine" type="button">▮ 출석 체크 · 내 기록</button><button id="lucky-side" class="side-lucky" type="button">? 오늘의 책 뽑기</button><a id="search-side">독서로에서 책 찾기 <span aria-hidden="true">↗</span></a><p>15초 동안 조작이 없으면<br>처음 화면으로 돌아가요.</p></div><button id="back-home" class="home-btn" type="button"><span aria-hidden="true">🏠</span> 처음 화면</button></aside>
  <main class="workspace"><header class="page-header"><div><p class="eyebrow">우리 모두의 대출 기록</p><h1 id="page-title">우리 도서관, 한눈에</h1></div><div class="data-date"><span class="tiny-dot"></span><span id="data-date"></span></div></header>
  <section class="date-box" aria-label="기간 고르기"><div class="date-heading"><strong>언제의 기록을 볼까요?</strong><span id="available"></span></div><div id="quick" class="quick" role="group" aria-label="기간 고르기"></div><div id="more-panel" class="more-panel" hidden=""><select id="more-from" aria-label="시작 달"></select><span>부터</span><select id="more-to" aria-label="끝 달"></select><span>까지</span><button id="more-go" class="primary" type="button">보기</button><button id="more-all" type="button" class="more-all">올해 전체</button></div></section>
  <div class="result-line"><p id="range-label" role="status"></p></div>
@@ -906,7 +916,7 @@ function staleNote(){dataState();try{clRender()}catch(err){}try{fileLabels()}cat
 function fileLabels(){document.querySelectorAll('input[type=file]:not([hidden])').forEach(inp=>{let w=inp.nextElementSibling;if(!w||!w.classList.contains('file-pick')){inp.classList.add('file-native');inp.tabIndex=-1;w=el('span','file-pick');const bt=el('button','file-btn','📂 파일 고르기');bt.type='button';bt.addEventListener('click',()=>inp.click());w.append(bt,el('span','file-name'));inp.after(w);inp.addEventListener('change',()=>fileLabels())}const f=inp.files,nm=w.querySelector('.file-name');nm.textContent=!f||!f.length?'고른 파일 없음':f.length>1?f.length+'개 파일 골랐어요':f[0].name;nm.classList.toggle('has',!!(f&&f.length))})}
 fileLabels();
 /* 교사 화면 상태판: 대출 자료 기준일 · 장서 갱신일 · 인터넷/독서로 · 저장 공간 · 프로그램 버전 */
-const BS_VERSION='2026.12.17 (11판)';
+const BS_VERSION='2026.12.17 (12판)';
 function sysStatus(){const box=$('sys-status');if(!box)return;box.replaceChildren();const cell=(ic,label,val,warn)=>{const c=el('div','sys-cell'+(warn?' warn':''));c.append(el('b',null,ic+' '+label),el('span',null,val));box.append(c);return c},set=(c,val,warn)=>{c.lastChild.textContent=val;c.classList.toggle('warn',!!warn)};
  {const age=D.empty?99:day(localDate())-rawLast,c=D.empty?null:dataCut();cell('📅','대출 자료 기준',D.empty?'없음 — 대출 기록을 넣어 주세요':(c!=null?iso(c).replaceAll('-','.')+'까지':'기록 없음')+(D.updated?' · '+String(D.updated).slice(0,10).replaceAll('-','.')+' 넣음':''),age>7)}
  {const c=cell('📚','장서 목록(catalog.json)','확인 중…');fetch('catalog.json',{cache:'no-cache',headers:{Range:'bytes=0-1023'}}).then(r=>{if(!r.ok&&r.status!==206)throw 0;return r.text()}).then(t=>{const m=t.slice(0,4000).match(/"updated"\s*:\s*"([^"]+)"/);set(c,m?m[1].replaceAll('-','.')+' 갱신':'날짜 정보 없음',!m)}).catch(()=>set(c,'읽지 못함',true))}
