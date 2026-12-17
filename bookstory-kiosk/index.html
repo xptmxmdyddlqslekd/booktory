@@ -533,7 +533,7 @@ dialog::backdrop{-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}
 @media(max-width:560px){.grow{grid-template-columns:72px 1fr;gap:4px 10px}.grow-v{grid-column:2;font-size:13px}.grow-l{font-size:13px}.crown-chips{grid-template-columns:repeat(2,minmax(0,1fr))}.crown-chips.sm{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 /* PR11: 온라인 공개 */
-.cloud-box button:disabled{opacity:.4;cursor:not-allowed}.cloud-box{border:2px solid #b9cdf5;background:#f5f9ff}.cloud-state{margin:6px 0;font-weight:700;color:#1d3f8a;font-size:14px}.cloud-state.warn{color:#a11d1d}.cloud-pre{max-height:260px;overflow:auto;background:#0f1b2d;color:#d7e3ff;font-size:11px;padding:10px;border-radius:8px;white-space:pre-wrap}
+.cloud-box button:disabled{opacity:.4;cursor:not-allowed}.cloud-box{border:2px solid #b9cdf5;background:#f5f9ff}.cloud-state{margin:6px 0;font-weight:700;color:#1d3f8a;font-size:14px}.cloud-state.ok{color:#137a3e;font-weight:800}.cloud-state.warn{color:#a11d1d}.cloud-pre{max-height:260px;overflow:auto;background:#0f1b2d;color:#d7e3ff;font-size:11px;padding:10px;border-radius:8px;white-space:pre-wrap}
 
 /* 기록 화면: 큰 '처음 화면' 버튼 (왼쪽 아래, 스크롤해도 보임) */
 .sidebar>.home-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:58px;margin:16px 0 0;padding:10px 12px;border:0;border-radius:14px;background:var(--blue);color:#fff;font-size:19px;font-weight:800;box-shadow:0 6px 16px rgba(32,92,220,.28);cursor:pointer}
@@ -916,7 +916,7 @@ function staleNote(){dataState();try{clRender()}catch(err){}try{fileLabels()}cat
 function fileLabels(){document.querySelectorAll('input[type=file]:not([hidden])').forEach(inp=>{let w=inp.nextElementSibling;if(!w||!w.classList.contains('file-pick')){inp.classList.add('file-native');inp.tabIndex=-1;w=el('span','file-pick');const bt=el('button','file-btn','📂 파일 고르기');bt.type='button';bt.addEventListener('click',()=>inp.click());w.append(bt,el('span','file-name'));inp.after(w);inp.addEventListener('change',()=>fileLabels())}const f=inp.files,nm=w.querySelector('.file-name');nm.textContent=!f||!f.length?'고른 파일 없음':f.length>1?f.length+'개 파일 골랐어요':f[0].name;nm.classList.toggle('has',!!(f&&f.length))})}
 fileLabels();
 /* 교사 화면 상태판: 대출 자료 기준일 · 장서 갱신일 · 인터넷/독서로 · 저장 공간 · 프로그램 버전 */
-const BS_VERSION='2026.12.17 (12판)';
+const BS_VERSION='2026.12.17 (13판)';
 function sysStatus(){const box=$('sys-status');if(!box)return;box.replaceChildren();const cell=(ic,label,val,warn)=>{const c=el('div','sys-cell'+(warn?' warn':''));c.append(el('b',null,ic+' '+label),el('span',null,val));box.append(c);return c},set=(c,val,warn)=>{c.lastChild.textContent=val;c.classList.toggle('warn',!!warn)};
  {const age=D.empty?99:day(localDate())-rawLast,c=D.empty?null:dataCut();cell('📅','대출 자료 기준',D.empty?'없음 — 대출 기록을 넣어 주세요':(c!=null?iso(c).replaceAll('-','.')+'까지':'기록 없음')+(D.updated?' · '+String(D.updated).slice(0,10).replaceAll('-','.')+' 넣음':''),age>7)}
  {const c=cell('📚','장서 목록(catalog.json)','확인 중…');fetch('catalog.json',{cache:'no-cache',headers:{Range:'bytes=0-1023'}}).then(r=>{if(!r.ok&&r.status!==206)throw 0;return r.text()}).then(t=>{const m=t.slice(0,4000).match(/"updated"\s*:\s*"([^"]+)"/);set(c,m?m[1].replaceAll('-','.')+' 갱신':'날짜 정보 없음',!m)}).catch(()=>set(c,'읽지 못함',true))}
@@ -1797,11 +1797,23 @@ function clMsg(t,warn){const e=$('cloud-state');if(e){e.textContent=t;e.classNam
 function clRender(){if(!$('cloud-state'))return;const C=cloudCfg(),st=clState();['cloud-login','cloud-up','cloud-logout'].forEach(id=>$(id).disabled=!C);
  if(!C){clMsg('⚠ 아직 연결 설정이 없어요. 사이트의 cloud-config.js에 Firebase apiKey를 넣으면 켜져요.',true);return}
  clMsg((st.email?'👤 '+st.email+' 로그인됨':'로그인 안 됨 — ‘구글 로그인’을 눌러 학교 관리자 계정으로 로그인해 주세요.')+(st.at?' · 마지막으로 올린 때: '+st.at.replace('T',' ').slice(0,16):'')+(st.err?' · ⚠ '+st.err:''),!!st.err||!st.email)}
-async function cloudUpload(manual){if(D.empty)return;const C=cloudCfg();if(!C)return;try{const f=await fbLoad(),user=f.auth.currentUser;if(!user){clSave({email:''});if(manual)clMsg('먼저 구글 로그인을 해 주세요.',true);return}
- const now=new Date(),stamp=localDate(now)+'T'+now.toTimeString().slice(0,5);if(manual)clMsg('올리는 중…');
- await f.F.setDoc(f.F.doc(f.db,'kiosk','public'),{j:JSON.stringify(cloudPublic()),updated:stamp});
- await f.F.setDoc(f.F.doc(f.db,'kiosk','teacher'),{j:JSON.stringify(cloudTeacher()),updated:stamp});
- clSave({email:user.email||'',at:stamp,data:D.updated||'',day:localDate(now),err:''})}catch(e){clSave({err:(e&&e.code==='permission-denied')?'권한이 없어요 — Firestore 보안 규칙과 로그인한 계정을 확인해 주세요.':'올리지 못했어요 ('+((e&&(e.code||e.message))||'오류')+')'})}clRender()}
+function clTimeout(p,ms,what){return Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error(what)),ms))])}
+async function fsPut(C,id,body,tok){const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),25000);let r;
+ try{r=await fetch('https://firestore.googleapis.com/v1/projects/'+encodeURIComponent(C.projectId)+'/databases/(default)/documents/kiosk/'+id+'?key='+encodeURIComponent(C.apiKey),{method:'PATCH',headers:{'Content-Type':'application/json','Authorization':'Bearer '+tok},body:JSON.stringify({fields:{j:{stringValue:body.j},updated:{stringValue:body.updated}}}),signal:ctl.signal})}
+ catch(e){throw new Error(e&&e.name==='AbortError'?'Firebase 서버가 25초 동안 대답이 없어요. 학교 인터넷이 막고 있을 수 있어요':'Firebase 서버에 연결하지 못했어요 (인터넷 확인)')}finally{clearTimeout(t)}
+ if(!r.ok){let m='';try{m=((await r.json()).error||{}).message||''}catch(e){}if(r.status===403){const e=new Error(m);e.code='permission-denied';throw e}throw new Error('HTTP '+r.status+(m?' '+m:''))}}
+async function cloudUpload(manual){const C=cloudCfg();if(!C)return;if(D.empty){if(manual)clMsg('⚠ 아직 대출 기록이 없어서 올릴 게 없어요.',true);return}
+ const btn=$('cloud-up'),lbl=btn&&btn.textContent;if(btn){btn.disabled=true;btn.textContent='올리는 중…'}let ok=false;
+ try{if(manual)clMsg('⏳ 올리는 중이에요… (몇 초 걸려요)');const f=await clTimeout(fbLoad(),20000,'Firebase 프로그램을 불러오지 못했어요 (www.gstatic.com 접속 확인)'),user=f.auth.currentUser;
+  if(!user){clSave({email:''});clMsg('⚠ 로그인이 풀렸어요. ‘구글 로그인’을 다시 눌러 주세요.',true);return}
+  const tok=await clTimeout(user.getIdToken(),20000,'로그인 확인이 늦어요. 다시 로그인해 주세요');
+  const now=new Date(),stamp=localDate(now)+'T'+now.toTimeString().slice(0,5);
+  await fsPut(C,'public',{j:JSON.stringify(cloudPublic()),updated:stamp},tok);
+  await fsPut(C,'teacher',{j:JSON.stringify(cloudTeacher()),updated:stamp},tok);
+  clSave({email:user.email||'',at:stamp,data:D.updated||'',day:localDate(now),err:''});ok=true}
+ catch(e){clSave({err:(e&&e.code==='permission-denied')?'권한이 없어요 — Firestore 보안 규칙을 게시했는지, 관리자 계정으로 로그인했는지 확인해 주세요.':'올리지 못했어요: '+((e&&(e.message||e.code))||'오류')})}
+ finally{if(btn){btn.textContent=lbl;btn.disabled=!cloudCfg()}}
+ clRender();if(ok&&manual){const e=$('cloud-state');if(e){e.textContent='✔ 올렸어요! 휴대폰 기록 페이지에서 볼 수 있어요. · '+e.textContent;e.className='cloud-state ok'}}}
 async function cloudTick(){const C=cloudCfg(),st=clState();if(!C||!st.email||D.empty)return;const now=new Date(),today=localDate(now);if(st.data!==(D.updated||'')||(st.day!==today&&now.getHours()>=12))await cloudUpload(false)}
 if($('cloud-login')){
  $('cloud-login').addEventListener('click',async()=>{try{const f=await fbLoad(),pr=new f.Au.GoogleAuthProvider();pr.setCustomParameters({prompt:'select_account'});let u;try{u=(await f.Au.signInWithPopup(f.auth,pr)).user}catch(e){if(e&&/popup/.test(e.code||'')){await f.Au.signInWithRedirect(f.auth,pr);return}throw e}clSave({email:u.email||'',err:''});clRender();await cloudUpload(true)}catch(e){clSave({err:'로그인하지 못했어요 ('+((e&&(e.code||e.message))||'오류')+')'});clRender()}});
