@@ -1,6 +1,6 @@
 # 운암초 함박꽃북토리 · 도서검색 PC 화면
 
-검색 PC 주소: https://xptmxmdyddlqslekd.github.io/bookstory-kiosk/
+검색 PC 주소: https://xptmxmdyddlqslekd.github.io/booktory/bookstory-kiosk/
 
 이 저장소에는 **화면과 기능, 공개해도 되는 자료만** 있어요.
 대출 기록·이용자 목록·출석·배지 같은 학생 기록은 넣지 않고, 검색 PC 안(크롬 저장소와 `C:\bookstory\backup`)에만 둬요.

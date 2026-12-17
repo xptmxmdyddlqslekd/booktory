@@ -3,7 +3,7 @@ title bookstory-kiosk
 rem bookstory kiosk (web version)
 set CHROME=C:\Program Files\Google\Chrome\Application\chrome.exe
 if not exist "%CHROME%" set CHROME=C:\Program Files (x86)\Google\Chrome\Application\chrome.exe
-set URL=https://xptmxmdyddlqslekd.github.io/bookstory-kiosk/
+set URL=https://xptmxmdyddlqslekd.github.io/booktory/bookstory-kiosk/
 set STOPFLAG=%USERPROFILE%\Downloads\bookstory-stop*.txt
 del /q "%STOPFLAG%" >nul 2>&1
 rem block Alt+Tab etc. (only if C:\bookstory\ahk\AutoHotkey64.exe exists)
