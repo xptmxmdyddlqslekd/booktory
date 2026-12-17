@@ -1,0 +1,48 @@
+﻿함박꽃북토리 검색 PC 설치 안내 (웹사이트판, 2026-12)
+화면 주소: https://xptmxmdyddlqslekd.github.io/booktory/bookstory-kiosk/
+
+■ 준비물
+- 이 setup 폴더
+- 예전 검색 PC의 C:\bookstory\library.html (대출 기록·학생 번호·비밀번호를 옮길 때 씀)
+- 가장 최근 전체 백업 파일 (북토리_전체백업_날짜.json, 출석·배지)
+
+■ 1. 폴더 만들기
+1) C:\bookstory 폴더를 만들고, 이 setup 폴더 안의 파일을 모두 넣어요.
+   (kiosk.bat, stop.bat, start-hidden.vbs, setup-extension.bat, keyblock.ahk, return-button 폴더)
+2) C:\bookstory\backup 폴더도 만들어 둬요. (자동 백업이 저장될 곳)
+
+■ 2. 키 막기 프로그램 (Alt+Tab, 윈도 키 막기)
+1) https://www.autohotkey.com 에서 v2 의 zip 파일(AutoHotkey_2.x.zip)을 내려받아요.
+2) 압축을 풀고 AutoHotkey64.exe 하나만 C:\bookstory\ahk 폴더에 넣어요.
+   (설치할 필요 없음. 학교 보안 프로그램이 막으면 이 단계는 건너뛰어도 나머지는 돼요)
+3) 선생님이 잠깐 풀 때: Ctrl + Alt + Shift + F12. Ctrl + Alt + Del 은 언제나 돼요.
+
+■ 3. 돌아가기 버튼 확장 프로그램 (처음 한 번)
+1) setup-extension.bat 더블클릭 → 크롬 확장 프로그램 화면
+2) 오른쪽 위 '개발자 모드' 켜기 → '압축해제된 확장 프로그램 로드' → C:\bookstory\return-button 선택
+3) 크롬 닫기
+
+■ 4. 자동 실행 등록
+- Win+R → shell:startup → 열린 폴더에 start-hidden.vbs 의 '바로 가기' 넣기
+- start-hidden.vbs 를 더블클릭하면 바로 시작돼요. (처음 한 번은 인터넷이 연결돼 있어야 해요)
+
+■ 5. 처음 켠 뒤 자료 넣기 (Ctrl+Shift+Y → 교사용 화면)
+1) 📂 데이터 탭 → '예전 검색 PC 자료 옮기기' → 예전 library.html 고르기
+   → 2초 뒤 새로 고쳐지고, 비밀번호도 예전과 같아져요.
+2) Ctrl+Shift+Y → 💾 출석·백업 탭 → '전체 백업 불러오기' → 가장 최근 전체 백업 파일 고르기
+3) 같은 탭 → '백업 폴더 고르기' → C:\bookstory\backup 고르기
+   → 크롬이 물으면 '방문할 때마다 허용'
+4) 확인: Alt+Tab, 윈도 키가 안 먹는지 / 책 바코드를 찍으면 위치가 나오는지
+
+■ 매달 할 일
+- 지금처럼 DLS 대출 기록·이용자 목록·장서 목록 → 📂 데이터 탭 → 변환하기 → 💾 저장하고 바로 적용
+- 출석·배지는 백업 폴더에 날마다 자동으로 저장돼요. 따로 내려받지 않아도 돼요.
+
+■ 끄기 (선생님)
+- Ctrl+Shift+Y → ⚙️ 설정 → '키오스크 끄기' (키 막기도 같이 꺼짐)
+- 또는 Ctrl+Alt+Del → 작업 관리자 → 새 작업 실행 → C:\bookstory\stop.bat
+
+■ 알아 둘 것
+- 대출 기록·출석·배지는 검색 PC 안(크롬 저장소와 C:\bookstory\backup)에만 있어요. 인터넷에는 올라가지 않아요.
+- C:\bookstory\profile 폴더를 지우면 크롬 저장소가 비어요. 그때는 5번을 다시 하면 돼요
+  (자료는 backup 폴더의 북토리_자료_날짜.json, 출석은 북토리_출석백업_날짜.json으로 되살려요).
