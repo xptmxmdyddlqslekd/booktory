@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "함박꽃북토리 돌아가기 버튼",
-  "version": "1.0",
-  "description": "독서로 화면에 '함박꽃북토리로 돌아가기' 버튼을 띄우고, 2분 동안 조작이 없으면 처음 화면으로 돌아갑니다.",
+  "version": "1.1",
+  "description": "독서로 화면에 '함박꽃북토리로 돌아가기' 버튼과 '뒤로' 버튼을 띄우고, 30초 동안 조작이 없으면 처음 화면으로 돌아갑니다.",
   "content_scripts": [{
     "matches": ["https://read365.edunet.net/*", "http://read365.edunet.net/*"],
     "js": ["content.js"],
