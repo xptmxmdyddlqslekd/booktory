@@ -1,7 +1,6 @@
-/* 함박꽃북토리 온라인 공개 설정 (Firebase 프로젝트 library-103be)
-   - 이 값들은 '웹 앱 설정'이라 공개돼도 괜찮아요. 실제로 누가 읽고 쓸지는 Firestore 보안 규칙이 정해요.
-   - apiKey가 비어 있으면 온라인 공개 기능은 꺼져 있어요.
-   - 넣는 곳: Firebase 콘솔 → ⚙️ 프로젝트 설정 → 일반 → 내 앱(웹) → SDK 설정 및 구성 → 'apiKey'와 'appId' */
+/* 함박꽃북토리 Firebase 설정 (프로젝트 library-103be)
+   - 교무수첩에서 '🌐 공개하기' 한 행사(shared/events)를 읽어 오는 데만 써요. 검색 PC는 아무것도 올리지 않아요.
+   - 이 값들은 '웹 앱 설정'이라 공개돼도 괜찮아요. 실제로 누가 읽고 쓸지는 Firestore 보안 규칙이 정해요. */
 window.BS_CLOUD = {
   apiKey: "AIzaSyAojUOMSLFmMZSG5B77_d25uLkC7Z7hlwo",
   authDomain: "library-103be.firebaseapp.com",
