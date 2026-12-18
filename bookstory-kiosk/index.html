@@ -555,6 +555,15 @@ dialog::backdrop{-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}
 .map-cell.on[class*=" k"]{background:var(--kc);border:1px solid var(--kc);color:var(--kt)}
 .map-cell.on[class*=" k"] *{color:inherit!important}
 .map-cell[class*=" k"]:not(.on){border-top:4px solid var(--kc)}
+/* 교사 화면 정리: 접는 칸 */
+.fold{padding:0!important;border:1px solid #dbe1ea;border-radius:12px;margin:8px 0;background:#fff;overflow:hidden}
+.fold>summary{list-style:none;padding:12px 16px;line-height:1.3;font-weight:800;font-size:16px;cursor:pointer;display:flex;gap:10px;align-items:center}
+.fold>summary::-webkit-details-marker{display:none}.fold>summary::after{content:'▸';color:#8592a6;font-size:14px;margin-left:8px}.fold[open]>summary::after{content:'▾'}
+.fold>summary .fold-s{margin-left:auto;color:#5b6a7d;font-weight:700;font-size:13px;text-align:right}.fold>summary .fold-s.on{color:#1f7a45}.fold>summary .fold-s.warn{color:#c94130}
+.fold[open]>summary{border-bottom:1px solid #e3e8ef;background:#f8fafd}.fold>.fold-body{padding:4px 12px 10px}
+.fold .report-box{border:0!important;background:transparent!important;margin:0!important;padding:6px 4px!important;box-shadow:none!important}
+.grp-h{font-size:13px;font-weight:800;color:#5b6a7d;margin:18px 2px 4px}.grp-h:first-child{margin-top:4px}
+.week-hero{border:2px solid #205cd9;border-radius:14px;padding:14px 16px;background:#f5f9ff;margin-bottom:10px}.week-hero h4{margin:0 0 4px;font-size:18px}.week-hero p{margin:0 0 8px;color:#334155;font-size:14px}
 /* 테스트 대출증 */
 .mine-who.test-who,#mine-who.test-who{color:#a11d1d;font-weight:800;background:#ffecec;border-radius:8px;padding:6px 10px}
 /* 포인트 */
@@ -616,7 +625,7 @@ html.hc .mine-book{border-bottom:1.5px solid #9aa6b8}
 <dialog id="admin" aria-labelledby="admin-title">
  <div class="lucky-head"><h2 id="admin-title">교사용 화면 <small>함박꽃북토리</small></h2><button id="admin-close" class="lucky-x" type="button" aria-label="닫기">✕</button></div>
  <p id="data-state" class="data-state"></p><p id="bk-top" class="data-state" hidden></p><p id="stale-note" class="stale-note" hidden></p><div id="sys-status" class="sys-status" aria-label="검색 PC 상태"></div>
- <div class="admin-tabs" role="tablist"><button type="button" data-at="data" aria-selected="true">📂 데이터</button><button type="button" data-at="news" aria-selected="false">📢 소식·대기 화면</button><button type="button" data-at="stats" aria-selected="false">📊 통계·추천</button><button type="button" data-at="stu" aria-selected="false">🧒 학생 기록</button><button type="button" data-at="att" aria-selected="false">💾 출석·백업</button><button type="button" data-at="set" aria-selected="false">⚙️ 설정</button></div><div class="admin-body"><section class="admin-tab" data-atp="stu" hidden=""><div class="stu-bar"><label>반 <select id="stu-cls"></select></label><label>번호로 바로 찾기 <input id="stu-q" class="admin-text" placeholder="예: 3-2-15" size="9"></label><button id="stu-csv" type="button" class="stu-btn">이 반 표 내려받기(CSV)</button></div><p class="admin-note" id="stu-note">이 PC에 저장된 출석·배지 기록과 대출 기록으로 보여 줘요. 학생 화면에는 나오지 않아요.</p><div id="stu-table"></div><div id="stu-detail" hidden=""></div></section><section class="admin-tab" data-atp="data"><div id="move-row" class="admin-row move-row"><b>🚚 예전 검색 PC 자료 옮기기</b><span>처음 한 번만. 예전 검색 PC의 <b>C:\bookstory\library.html</b>이나, 백업 폴더의 <b>북토리_자료_날짜.json</b>을 고르면 대출 기록·학생 번호·누적 기록·비밀번호를 이 PC로 옮겨요. (출석·배지는 💾 출석·백업 탭에서)</span><input id="admin-move" type="file" accept=".html,.htm,.json"></div><div class="admin-row"><b>① 대출 기록 파일</b><span id="arch-state">DLS 대출·반납 기록</span><input id="admin-loans" type="file" accept=".xls,.xlsx,.csv,.htm,.html"><label class="admin-check arch-reset"><input id="arch-reset" type="checkbox"> 누적 기록을 지우고 이 파일로 처음부터 새로 만들기 (3월 새 학년도에 한 번)</label></div>
+ <div class="admin-tabs" role="tablist"><button type="button" data-at="data" aria-selected="true">📂 데이터</button><button type="button" data-at="news" aria-selected="false">📢 소식·대기 화면</button><button type="button" data-at="stats" aria-selected="false">📊 통계·추천</button><button type="button" data-at="stu" aria-selected="false">🧒 학생 기록</button><button type="button" data-at="att" aria-selected="false">💾 출석·백업</button><button type="button" data-at="set" aria-selected="false">⚙️ 설정</button></div><div class="admin-body"><section class="admin-tab" data-atp="stu" hidden=""><div class="stu-bar"><label>반 <select id="stu-cls"></select></label><label>번호로 바로 찾기 <input id="stu-q" class="admin-text" placeholder="예: 3-2-15" size="9"></label><button id="stu-csv" type="button" class="stu-btn">이 반 표 내려받기(CSV)</button></div><p class="admin-note" id="stu-note">이 PC에 저장된 출석·배지 기록과 대출 기록으로 보여 줘요. 학생 화면에는 나오지 않아요.</p><div id="stu-table"></div><div id="stu-detail" hidden=""></div></section><section class="admin-tab" data-atp="data"><div id="move-row" class="admin-row move-row"><b>🚚 예전 검색 PC 자료 옮기기</b><span>처음 한 번만. 예전 검색 PC의 <b>C:\bookstory\library.html</b>이나, 백업 폴더의 <b>북토리_자료_날짜.json</b>을 고르면 대출 기록·학생 번호·누적 기록·비밀번호를 이 PC로 옮겨요. (출석·배지는 ⚙️ 설정 → 관리 → 자동 백업에서)</span><input id="admin-move" type="file" accept=".html,.htm,.json"></div><div class="admin-row"><b>① 대출 기록 파일</b><span id="arch-state">DLS 대출·반납 기록</span><input id="admin-loans" type="file" accept=".xls,.xlsx,.csv,.htm,.html"><label class="admin-check arch-reset"><input id="arch-reset" type="checkbox"> 누적 기록을 지우고 이 파일로 처음부터 새로 만들기 (3월 새 학년도에 한 번)</label></div>
  <div class="admin-row"><b>② 이용자 목록 파일</b><span id="users-state">학년반번호(또는 학년·반·번호)와 대출증번호. 학급 인원도 여기서 계산. 한 번 넣으면 이 PC가 기억해요</span><input id="admin-users" type="file" accept=".xls,.xlsx,.csv,.htm,.html"></div>
  <div class="admin-row"><b>②-1 장서 목록 파일</b><span>평소엔 안 골라도 돼요: 사이트의 자료 목록(catalog.json)을 써요. <b>새 책이 들어왔을 때만</b> DLS 자료 목록 파일을 고르면, 저장할 때 사이트 폴더의 catalog.json도 새로 바뀌어요(책 정보만 담겨요). 그다음 GitHub Desktop에서 Commit → Push.</span><input id="admin-bib" type="file" accept=".xls,.xlsx,.csv,.htm,.html"></div><div class="admin-row"><b>기준일</b><span>엑셀을 내려받은 날. 이 날짜가 속한 달은 화면에서 빠짐 (11.2 → 10월까지 표시)</span><input id="admin-asof" type="date" class="admin-text"></div><div class="admin-row"><b>학급 인원</b><span>비워 두면 이용자 목록으로 자동 계산(회색 숫자). 전학생 때문에 다른 반만 숫자를 넣으세요.</span><div id="ed-sizes" class="ed-sizes"></div><textarea id="admin-sizes" rows="2" class="admin-area" placeholder="1-1 20
 1-2 19"></textarea></div><div class="admin-row"><b>③ 학기</b><div class="admin-terms"><span>1학기</span><input id="t1a" type="date"><span>~</span><input id="t1b" type="date"><span>2학기</span><input id="t2a" type="date"><span>~</span><input id="t2b" type="date"></div></div>
@@ -958,7 +967,7 @@ function staleNote(){dataState();try{fileLabels()}catch(err){}try{sysStatus()}ca
 function fileLabels(){document.querySelectorAll('input[type=file]:not([hidden])').forEach(inp=>{let w=inp.nextElementSibling;if(!w||!w.classList.contains('file-pick')){inp.classList.add('file-native');inp.tabIndex=-1;w=el('span','file-pick');const bt=el('button','file-btn','📂 파일 고르기');bt.type='button';bt.addEventListener('click',()=>inp.click());w.append(bt,el('span','file-name'));inp.after(w);inp.addEventListener('change',()=>fileLabels())}const f=inp.files,nm=w.querySelector('.file-name');nm.textContent=!f||!f.length?'고른 파일 없음':f.length>1?f.length+'개 파일 골랐어요':f[0].name;nm.classList.toggle('has',!!(f&&f.length))})}
 fileLabels();
 /* 교사 화면 상태판: 대출 자료 기준일 · 장서 갱신일 · 인터넷/독서로 · 저장 공간 · 프로그램 버전 */
-const BS_VERSION='2026.12.18 (25판)';
+const BS_VERSION='2026.12.18 (26판)';
 try{localStorage.removeItem('bookstory_cloud_v1');indexedDB.deleteDatabase('firebaseLocalStorageDb')}catch(e){}/* 예전 '집에서도 보기'(온라인 합계 올리기) 기록 — 기능을 없애서 지움 */
 {const c=$('hc-on');if(c){c.checked=document.documentElement.classList.contains('hc');c.addEventListener('change',()=>{document.documentElement.classList.toggle('hc',c.checked);try{localStorage.setItem('bookstory_hc_v1',c.checked?'on':'off')}catch(e){}})}}
 function sysStatus(){const box=$('sys-status');if(!box)return;box.replaceChildren();const cell=(ic,label,val,warn)=>{const c=el('div','sys-cell'+(warn?' warn':''));c.append(el('b',null,ic+' '+label),el('span',null,val));box.append(c);return c},set=(c,val,warn)=>{c.lastChild.textContent=val;c.classList.toggle('warn',!!warn)};
@@ -969,7 +978,7 @@ function sysStatus(){const box=$('sys-status');if(!box)return;box.replaceChildre
   const mb=n=>n>=1073741824?(n/1073741824).toFixed(1)+'GB':(n/1048576).toFixed(n<10485760?1:0)+'MB';
   if(navigator.storage&&navigator.storage.estimate){Promise.all([navigator.storage.estimate(),navigator.storage.persisted?navigator.storage.persisted():Promise.resolve(null)]).then(([e,p])=>{const use=e.usage||0,q=e.quota||0,pct=q?use/q*100:0;set(c,mb(use)+' 사용'+(q?' / '+mb(q):'')+' · 출석·배지 '+fmt(kb)+'KB'+(p===true?' · 보호됨':''),pct>80||kb>4000)}).catch(()=>set(c,'출석·배지 '+fmt(kb)+'KB',kb>4000))}else set(c,'출석·배지 '+fmt(kb)+'KB',kb>4000)}
  cell('🏷','프로그램 버전',BS_VERSION);
- try{if(ptsOn()){const Y=ptsLoad()[ptsSyOf(localDate())]||{list:[]},n=Y.list.filter(c=>c.st==='wait').length;if(n)cell('🛒','포인트 상점','새 구매 '+n+'건 — 💾 출석·백업 탭에서 확인',true)}}catch(e){}
+ try{if(ptsOn()){const Y=ptsLoad()[ptsSyOf(localDate())]||{list:[]},n=Y.list.filter(c=>c.st==='wait').length;if(n)cell('🛒','포인트 상점','새 구매 '+n+'건 — 🧒 학생 탭에서 확인',true)}}catch(e){}
 }
 function openAdmin(){bkOnAdmin();staleNote();hideAttract();if(lucky.open)lucky.close();if(mine.open)mine.close();const t=D.terms||[];[['t1a',0,1],['t1b',0,2],['t2a',1,1],['t2b',1,2]].forEach(([id,i,j])=>{$(id).value=(t[i]&&t[i][j])||''});$('admin-shelf').value=(D.excludeShelf||['T','D','R']).join(', ');{const t=new Date();$('admin-asof').value=t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0')}$('admin-sizes').value=D.sizesText||'';attSummary();pinState();$('admin-scan').checked=D.scanOnly!=null?!!D.scanOnly:true;$('admin-picks').value=linesOf(D.picks);$('admin-notices').value=linesOf(OWN.notices);$('admin-info').value=linesOf(D.info);renderStats();renderLikeAdmin();renderEditors();archState();renderLockAdmin();actInfo();{let t='data';try{t=localStorage.getItem('bookstory_admintab')||'data'}catch(e){}adminTab(t)}if(posters===null)posters=OWN.posters.slice();renderPosters();fillReport();admin.showModal()}
 $('admin-close').addEventListener('click',()=>admin.close());
@@ -1125,7 +1134,7 @@ async function autoBackup(ask){if(window.__bsTest)return false;if(bkBusy)return 
 function bkSoon(){if(window.__bsTest)return;clearTimeout(bkTimer);bkTimer=setTimeout(()=>autoBackup(false),5000)}
 async function bkData(p){const dir=await bkDir(false);if(!dir)return;await bkWrite(dir,'북토리_자료_'+localDate()+'.json',JSON.stringify({type:'bookstory-data',saved:localDate(),data:p}))}
 function bkTop(){const e=$('bk-top');if(!e)return;const s=bkState();bsKV.get('bkdir').then(h=>{const at=s.at?new Date(s.at):null,ago=at?Math.round((Date.parse(localDate()+'T00:00:00Z')-Date.parse(localDate(at)+'T00:00:00Z'))/DAY):null,bad=!h||s.perm===false||!!s.err||ago==null||ago>1;e.hidden=false;e.className='data-state'+(bad?' warn':'');
- e.textContent=!h?'🗄 자동 백업: 아직 백업 폴더를 고르지 않았어요 — 💾 출석·백업 탭에서 ‘백업 폴더 고르기’를 눌러 주세요.':'🗄 마지막 자동 백업: '+(at?localDate(at).replaceAll('-','.')+' '+at.toTimeString().slice(0,5)+(ago===0?' (오늘)':' ('+ago+'일 전)'):'아직 없음')+(s.perm===false?' — ⚠ 폴더 권한이 풀렸어요. 💾 출석·백업 탭에서 ‘지금 백업’을 눌러 주세요.':s.err?' — ⚠ 오류가 났어요: '+s.err:(ago==null||ago>1?' — ⚠ 자동 백업이 멈춘 것 같아요. 💾 출석·백업 탭에서 ‘지금 백업’을 눌러 주세요.':''))}).catch(()=>{e.hidden=true})}
+ e.textContent=!h?'🗄 자동 백업: 아직 백업 폴더를 고르지 않았어요 — ⚙️ 설정 → 관리 → 자동 백업에서 ‘백업 폴더 고르기’를 눌러 주세요.':'🗄 마지막 자동 백업: '+(at?localDate(at).replaceAll('-','.')+' '+at.toTimeString().slice(0,5)+(ago===0?' (오늘)':' ('+ago+'일 전)'):'아직 없음')+(s.perm===false?' — ⚠ 폴더 권한이 풀렸어요. ⚙️ 설정 → 자동 백업에서 ‘지금 백업’을 눌러 주세요.':s.err?' — ⚠ 오류가 났어요: '+s.err:(ago==null||ago>1?' — ⚠ 자동 백업이 멈춘 것 같아요. ⚙️ 설정 → 자동 백업에서 ‘지금 백업’을 눌러 주세요.':''))}).catch(()=>{e.hidden=true})}
 function bkRender(){bkTop();const e=$('bk-state');if(!e)return;const s=bkState();bsKV.get('bkdir').then(h=>{
   if(!h){e.className='admin-note warn';e.textContent='⚠ 아직 백업 폴더를 고르지 않았어요. ‘백업 폴더 고르기’를 눌러 C:\\bookstory\\backup 폴더를 골라 주세요.';return}
   const at=s.at?new Date(s.at):null,ago=at?Math.floor((Date.now()-at)/DAY):null;
@@ -1472,6 +1481,53 @@ function code39Svg(txt){const s='*'+txt+'*',n=2,w=6;let x=20,bars='';for(const c
  const show=()=>{let c='';try{c=testOrig.get.call(localStorage,TEST_CARD_KEY)||''}catch(e){}if(msg)msg.textContent='테스트 대출증: '+TEST_DEFAULT+(c?' · '+c:'')+' (찍으면 예시 학생 화면)'};
  if(inp&&sv){show();sv.addEventListener('click',()=>{const v=inp.value.trim().toUpperCase();if(v&&cardMap[cyrb53((D.cardSalt||'')+v)]!==undefined&&!confirm('이 번호는 학생 대출증으로 등록돼 있어요. 테스트 대출증으로 바꾸면 그 학생은 자기 기록을 볼 수 없어요. 그래도 할까요?'))return;try{if(v)localStorage.setItem(TEST_CARD_KEY,v);else localStorage.removeItem(TEST_CARD_KEY)}catch(e){}inp.value='';show()});inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();sv.click()}})}
  if(pr)pr.addEventListener('click',()=>{let c='';try{c=(localStorage.getItem(TEST_CARD_KEY)||'').toUpperCase()}catch(e){}const list=[TEST_DEFAULT].concat(c&&/^[0-9A-Z .-]+$/.test(c)&&c!==TEST_DEFAULT?[c]:[]);const w=window.open('','_blank');if(!w){adminLog(['✖ 새 창이 차단되었습니다. 팝업 차단을 풀고 다시 눌러 주세요.']);return}w.document.write('<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>테스트 대출증 바코드</title><style>body{font-family:sans-serif;padding:24px}.card{display:inline-block;border:1px dashed #999;padding:14px 18px;margin:8px;text-align:center}.card b{display:block;margin-bottom:6px}@media print{button{display:none}}</style></head><body><button onclick="print()">인쇄하기</button><br>'+list.map(t=>'<div class="card"><b>🧪 북토리 테스트 대출증</b>'+code39Svg(t)+'</div>').join('')+'</body></html>');w.document.close()})}
+/* ===== 교사 화면 정리 (2026-12-18): 📥 매주 할 일 · 🧒 학생 · 📢 소식·포스터 · 📊 통계·리포트 · ⚙️ 설정(운영·화면·관리), 칸은 접고 제목 옆에 지금 상태 한 줄 ===== */
+const admSum=new Map();
+function admReorg(){const q=(s,r=document)=>r.querySelector(s),qa=(s,r=document)=>[...r.querySelectorAll(s)],sec=t=>q('[data-atp="'+t+'"]');
+ const data=sec('data'),stats=sec('stats'),stu=sec('stu'),att=sec('att'),set=sec('set'),tabs=q('.admin-tabs');if(!data||!set||!tabs||q('[data-atp="kids"]'))return;
+ const fold=(title,key,nodes,open)=>{const d=document.createElement('details');d.className='fold';if(open)d.open=true;const s=document.createElement('summary');s.append(el('span','fold-t',title));const sm=el('small','fold-s','');s.append(sm);if(key)admSum.set(key,sm);const b=el('div','fold-body');nodes.forEach(n=>n&&b.append(n));d.append(s,b);return d};
+ const wrap=(box,key,open)=>{if(!box)return null;const h=q(':scope > b',box);const t=h?h.textContent.trim():'';if(h)h.remove();return fold(t,key,[box],open)};
+ const byTitle=(list,t)=>list.find(b=>{const h=q(':scope > b',b);return h&&h.textContent.includes(t)});
+ const grp=t=>el('div','grp-h',t);
+ /* 📥 매주 할 일 (data 칸을 그대로 씀) */
+ const rows=qa(':scope > .admin-row',data),move=q(':scope > .move-row',data),r1=rows.find(r=>r.contains($('admin-loans'))),others=rows.filter(r=>r!==move&&r!==r1);
+ const checks=qa(':scope > label.admin-check',data),acts=q(':scope > .lucky-actions',data),report=q(':scope > .report-box',data);
+ const hero=el('div','week-hero');hero.append(el('h4',null,'📥 금요일: 대출 기록 넣기'),el('p',null,'DLS에서 내려받은 대출·반납 파일을 고르면 자동으로 변환하고 저장해요. (이용자 목록은 한 번 넣으면 기억해요)'));if(r1)hero.append(r1);
+ data.replaceChildren(hero);if(acts)data.append(acts);data.append(fold('가끔 하는 것','week-more',[...others,move].filter(Boolean)));admSum.get('week-more').textContent='이용자 목록 · 장서 목록 · 학기 · 학급 인원 · 뽑기 제외 · 예전 PC 자료';
+ /* 🧒 학생 (새 칸) */
+ const kids=document.createElement('section');kids.className='admin-tab';kids.dataset.atp='kids';kids.hidden=true;q('.admin-body').append(kids);
+ const stuBox=el('div','stu-wrap');if(stu)[...stu.childNodes].forEach(n=>stuBox.append(n));
+ kids.append(wrap($('pts-admin-box'),'pts'),wrap(q('.crown-admin',att),'crown'),fold('🔎 학생 기록 찾기','stu',[stuBox]),wrap(q('.like-box',stats),'like'));
+ admSum.get('stu').textContent='반·번호로 출석·배지·대출 보기';
+ const ptsFold=admSum.get('pts')&&admSum.get('pts').closest('details');if(ptsFold){$('pts-admin-box').hidden=false;ptsFold.dataset.pts='1'}
+ /* 📊 통계·리포트 */
+ if(report)stats.append(fold('📄 담임용 학급 리포트 (A4 인쇄)','',[report]));
+ /* ⚙️ 설정: 운영 · 화면 · 관리 */
+ const boxes=qa(':scope > .report-box',set),attBoxes=qa(':scope > .report-box',att);
+ const inBox=el('div','report-box');inBox.append(el('b',null,'🖐 대출증 입력 · 책 위치'));checks.forEach(c=>inBox.append(c));
+ set.replaceChildren(grp('운영'),wrap(byTitle(boxes,'수업 시간 잠금'),'lock'),wrap(byTitle(boxes,'방학 도전 과제'),'vac'),wrap(byTitle(boxes,'함께 읽기 목표'),'goal'),wrap(byTitle(boxes,'포인트 제도'),'ptsOn'),wrap(byTitle(boxes,'처음 화면 아래 긴 칸'),'hw'),
+  grp('화면'),wrap(byTitle(boxes,'화면 선명하게'),'hc'),wrap(byTitle(boxes,'검색 PC 화면'),''),wrap(inBox,'input'),
+  grp('관리'),wrap(byTitle(boxes,'교사용 화면 비밀번호'),'pin'),wrap(byTitle(boxes,'테스트 대출증'),'test'),wrap(q('.bk-box',att),'bk'),wrap(byTitle(attBoxes,'출석 기록'),'att'));
+ if(att)att.remove();if(stu)stu.remove();
+ /* 탭 버튼 */
+ const L=[['data','📥 매주 할 일'],['kids','🧒 학생'],['news','📢 소식·포스터'],['stats','📊 통계·리포트'],['set','⚙️ 설정']];tabs.replaceChildren();
+ L.forEach(([t,l])=>{const b=el('button',null,l);b.type='button';b.dataset.at=t;b.setAttribute('aria-selected','false');b.addEventListener('click',()=>adminTab(t));tabs.append(b)})}
+function admSummary(){const S=(k,t,on)=>{const e=admSum.get(k);if(!e)return;e.textContent=t;e.classList.toggle('on',!!on)};
+ try{const on=$('lock-on')&&$('lock-on').checked;const days=[...document.querySelectorAll('#lock-days input:checked')].map(i=>(i.closest('label')||i.parentNode).textContent.trim()).join('');S('lock',on?'켜짐'+(days?' · '+days:''):'꺼짐',on)}catch(e){}
+ S('vac','1~2월 자동');
+ try{const g=JSON.parse(localStorage.getItem('bookstory_goal_v1')||'null');S('goal',g&&(g.year||g.sem)?'학기 '+fmt(g.sem||0)+'권 · 학년도 '+fmt(g.year||0)+'권':'기본값')}catch(e){S('goal','')}
+ try{S('ptsOn',ptsOn()?'켜짐':'꺼짐',ptsOn())}catch(e){}
+ try{const h=$('hw-mode');S('hw',h?h.options[h.selectedIndex].text.replace(/\s*\(.*\)/,''):'')}catch(e){}
+ const hc=document.documentElement.classList.contains('hc');S('hc',hc?'켜짐':'꺼짐',hc);
+ S('input',[($('admin-scan')&&$('admin-scan').checked)?'바코드만 받기':'',($('admin-loc')&&$('admin-loc').checked)?'책 위치 켜짐':''].filter(Boolean).join(' · ')||'기본');
+ S('pin',D.adminHash?'설정됨':'없음');
+ try{const c=localStorage.getItem('bookstory_testcard_v1');S('test','TEST0000'+(c?' · '+c:''))}catch(e){}
+ try{const s=bkState();S('bk',s&&s.at?'마지막 '+localDate(new Date(s.at)).slice(5).replace('-','/'):'폴더 확인 필요',false)}catch(e){S('bk','')}
+ S('att','CSV 내려받기 · 불러오기');
+ try{const n=Object.keys(crownLoad()).length;S('crown','인증 '+n+'명')}catch(e){}
+ try{const f=document.querySelector('details[data-pts]');if(f)f.hidden=!ptsOn();const Y=ptsLoad()[ptsSyOf(localDate())]||{list:[]},n=Y.list.filter(c=>c.st==='wait').length;S('pts',n?'새 구매 '+n+'건':'처리할 구매 없음',false);const e=admSum.get('pts');if(e)e.classList.toggle('warn',n>0)}catch(e){}
+ try{const lk=likeTop(999).length;S('like','공개 중 '+lk+'권')}catch(e){}}
+admReorg();
 function mineMsgTemp(t){const e=$('like-note');if(!e)return;e.textContent=t;e.hidden=false;clearTimeout(e._t);e._t=setTimeout(()=>e.hidden=true,3500)}
 
 /* ===== 교사용: 이용 통계 · 반별 출석 · 추천 · 전체 백업 ===== */
@@ -1497,7 +1553,7 @@ $('stat-export').addEventListener('click',()=>{const u=useLoad(),a=attLoad()||{}
 $('stat-class-export').addEventListener('click',()=>{const a=attLoad()||{},rows=[['월','학급','인원','출석한 학생','출석 횟수']],agg=new Map();Object.keys(a).forEach(d=>{const mon=d.slice(0,7);Object.keys(a[d]).forEach(code=>{const p=cardMap[cyrb53((D.cardSalt||'')+code)],ci=p!==undefined?D.pupils[p]:-1,k=mon+'|'+ci;if(!agg.has(k))agg.set(k,{v:0,s:new Set()});const x=agg.get(k);x.v++;x.s.add(code)})});[...agg].sort().forEach(([k,x])=>{const [mon,ci]=k.split('|'),c=D.classes[+ci];rows.push([mon,c?c[0]+'-'+c[1]:'명단에 없음',c?c[2]:'',x.s.size,x.v])});csvDown(rows,'북토리_반별출석_'+localDate().replaceAll('-','')+'.csv')});
 /* 전체 백업(JSON): 출석·배지·추천·이용 통계 */
 $('all-backup').addEventListener('click',()=>{const o=actBackupObj();const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(o)],{type:'application/json'}));a.download='북토리_전체백업_'+localDate().replaceAll('-','')+'.json';document.body.append(a);a.click();try{localStorage.setItem('bookstory_att_backup',localDate())}catch(e){}setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();attSummary()},500)});
-async function restoreFile(f){try{const o=JSON.parse(await f.text());if(o.type==='bookstory-data')throw new Error('이 파일은 대출 기록 자료예요. 📂 데이터 탭의 ‘예전 검색 PC 자료 옮기기’에서 넣어 주세요.');if(o.type!=='bookstory-backup')throw new Error('북토리 전체 백업 파일이 아닙니다.');const g=k=>{try{return JSON.parse(localStorage.getItem(k)||'{}')||{}}catch(e){return {}}};
+async function restoreFile(f){try{const o=JSON.parse(await f.text());if(o.type==='bookstory-data')throw new Error('이 파일은 대출 기록 자료예요. 📥 매주 할 일 탭 → ‘가끔 하는 것’ → ‘예전 검색 PC 자료 옮기기’에서 넣어 주세요.');if(o.type!=='bookstory-backup')throw new Error('북토리 전체 백업 파일이 아닙니다.');const g=k=>{try{return JSON.parse(localStorage.getItem(k)||'{}')||{}}catch(e){return {}}};
  const mergeDay=(cur,inc,sum)=>{Object.entries(inc||{}).forEach(([d,m])=>{cur[d]=cur[d]||{};Object.entries(m).forEach(([k,v])=>{if(sum)cur[d][k]=Math.max(cur[d][k]||0,v);else if(cur[d][k]===undefined)cur[d][k]=v})});return cur};
  localStorage.setItem(ATT_KEY,JSON.stringify(mergeDay(g(ATT_KEY),o.attendance,false)));localStorage.setItem(USE_KEY,JSON.stringify(mergeDay(g(USE_KEY),o.usage,true)));
  const lk=g(LIKE_KEY);Object.entries(o.likes||{}).forEach(([c,m])=>{lk[c]=lk[c]||{};Object.entries(m).forEach(([t,d])=>{if(!lk[c][t])lk[c][t]=d})});localStorage.setItem(LIKE_KEY,JSON.stringify(lk));
@@ -1520,7 +1576,7 @@ async function restoreFile(f){try{const o=JSON.parse(await f.text());if(o.type==
 
 
 /* 교사용 탭 */
-function adminTab(t){document.querySelectorAll('[data-at]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.at===t)));document.querySelectorAll('[data-atp]').forEach(p=>p.hidden=p.dataset.atp!==t);try{localStorage.setItem('bookstory_admintab',t)}catch(e){}if(t==='att'){try{ptsAdmin()}catch(e){}}if(t==='stats'){renderStats();renderLikeAdmin()}if(t==='att')attSummary();if(t==='stu')stuRender()}
+function adminTab(t){t=({att:'kids',stu:'kids'})[t]||t;if(!document.querySelector('[data-atp="'+t+'"]'))t='data';document.querySelectorAll('[data-at]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.at===t)));document.querySelectorAll('[data-atp]').forEach(p=>p.hidden=p.dataset.atp!==t);try{localStorage.setItem('bookstory_admintab',t)}catch(e){}if(t==='kids'){try{ptsAdmin()}catch(e){}try{renderLikeAdmin()}catch(e){}try{stuRender()}catch(e){}}if(t==='stats'){renderStats()}if(t==='set'){try{attSummary()}catch(e){}}try{admSummary()}catch(e){}}
 document.querySelectorAll('[data-at]').forEach(b=>b.addEventListener('click',()=>adminTab(b.dataset.at)));
 $('attract-now2').addEventListener('click',()=>$('attract-now').click());
 /* 학생 추천 관리: 보이기/숨기기, 하루 제한 */
@@ -1772,7 +1828,7 @@ function stuInfo(p,codes){const a=attLoad()||{},cs=[...(codes||[])];const now=ne
 function stuFill(){const s=$('stu-cls');if(s.options.length)return;D.classes.forEach((c,i)=>{const o=el('option',null,c[0]+'학년 '+c[1]+'반');o.value=i;s.append(o)});s.value=stuState.c!=null?stuState.c:0}
 function stuMembers(ci){return D.pupils.map((c,p)=>c===ci?p:-1).filter(p=>p>=0).sort((a,b)=>(stuNo(a)||999)-(stuNo(b)||999)||a-b)}
 function stuRender(){stuFill();const ci=+$('stu-cls').value;stuState.c=ci;const cm=stuCodeMap(),box=clear('stu-table');
- $('stu-note').textContent=(D.nums?'':'⚠ 번호 정보가 없어요. 데이터 탭에서 이용자 목록으로 한 번 변환하면 번호가 나와요. ')+'이 PC에 저장된 출석·배지 기록과 대출 기록이에요. 학생 화면에는 나오지 않아요. 줄을 누르면 자세히 볼 수 있어요.';
+ $('stu-note').textContent=(D.nums?'':'⚠ 번호 정보가 없어요. 📥 매주 할 일 탭에서 이용자 목록으로 한 번 변환하면 번호가 나와요. ')+'이 PC에 저장된 출석·배지 기록과 대출 기록이에요. 학생 화면에는 나오지 않아요. 줄을 누르면 자세히 볼 수 있어요.';
  const t=el('table','stu-tbl'),h=el('thead'),hr=el('tr');['번호','출석(올해)','이번 달','최고 연속','배지','대출(올해)','마지막 출석','얻은 배지'].forEach(x=>hr.append(el('th',null,x)));h.append(hr);t.append(h);const tb=el('tbody');
  stuMembers(ci).forEach((p,k)=>{const I=stuInfo(p,cm.get(p)),tr=el('tr',stuState.p===p?'on':null);tr.dataset.p=p;const td=(v,cls)=>{const e=el('td',cls||(v===0?'zero':null),v===''?'—':String(v));tr.append(e)};
   td((stuNo(p)!=null?stuNo(p):'('+(k+1)+')')+'번','');td(I.year);td(I.month);td(I.best);td(I.got);td(I.yearLoans);td(I.last?I.last.slice(5).replace('-','.'):'');td(I.bl.filter(x=>x.lv).map(x=>x.b.icon).join(''),'b');tb.append(tr)});
@@ -1851,11 +1907,11 @@ if(!LOC)$('loc-home').hidden=true;
 /* ===== 예전 검색 PC 자료 옮기기: 예전 library.html 또는 북토리_자료_날짜.json → 이 PC 저장소 ===== */
 $('admin-move').addEventListener('change',async ev=>{const f=ev.target.files[0];ev.target.value='';if(!f)return;adminLog(['자료를 읽는 중…']);
  try{const t=await f.text();let o=null;
-  if(/^\s*[\[{]/.test(t)){o=JSON.parse(t);if(o&&o.type==='bookstory-backup')throw new Error('이 파일은 출석·배지 백업이에요. 💾 출석·백업 탭의 ‘전체 백업 불러오기’에서 넣어 주세요.');if(o&&o.type==='bookstory-data')o=o.data}
+  if(/^\s*[\[{]/.test(t)){o=JSON.parse(t);if(o&&o.type==='bookstory-backup')throw new Error('이 파일은 출석·배지 백업이에요. ⚙️ 설정 → 관리 → 출석 기록의 ‘전체 백업 불러오기’에서 넣어 주세요.');if(o&&o.type==='bookstory-data')o=o.data}
   else{const m=t.match(/<script id="data" type="application\/json">([\s\S]*?)<\/script>/);if(!m)throw new Error('이 파일 안에서 검색 PC 자료를 찾지 못했어요. C:\\bookstory\\library.html을 골라 주세요.');o=JSON.parse(m[1])}
   if(!o||!Array.isArray(o.events)||!Array.isArray(o.classes))throw new Error('검색 PC 자료 파일이 아니에요.');
   if(!D.empty&&!confirm('이 PC에 이미 대출 기록 자료가 있어요. 고른 파일의 자료로 바꿀까요? (출석·배지는 그대로 남아요)')){adminLog(['옮기기를 취소했어요.']);return}
-  await savePriv(o,['✔ 자료를 옮겼어요: 학생 대출 '+fmt(o.events.length)+'건 · 학급 '+o.classes.length+'개 · '+(o.updated||o.end||'')+' 기준'+(o.act&&o.act.att?' · 파일 안 출석 보관본도 함께 되살려요':''),'다음 순서: 💾 출석·백업 탭 → ‘전체 백업 불러오기’로 가장 최근 백업 파일을 넣어 주세요.'])}
+  await savePriv(o,['✔ 자료를 옮겼어요: 학생 대출 '+fmt(o.events.length)+'건 · 학급 '+o.classes.length+'개 · '+(o.updated||o.end||'')+' 기준'+(o.act&&o.act.att?' · 파일 안 출석 보관본도 함께 되살려요':''),'다음 순서: ⚙️ 설정 → 관리 → 출석 기록 → ‘전체 백업 불러오기’로 가장 최근 백업 파일을 넣어 주세요.'])}
  catch(e){adminLog(['✖ '+(e.message||e)])}});
 if(D.empty){const r=$('move-row');if(r)r.classList.add('need')}
 /* ===== 계절 꾸미기: 12~2월 눈 덮인 마을 + 눈 내림, 12/1~12/25 크리스마스 전구 ===== */
