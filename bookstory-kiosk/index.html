@@ -544,6 +544,13 @@ dialog::backdrop{-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}
  .sidebar>.home-btn{position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:30;width:auto;min-height:50px;margin:0;padding:0 20px;font-size:17px;box-shadow:0 6px 18px rgba(20,40,90,.35)}
  .workspace{padding-bottom:84px!important}
 }
+
+/* 분류 색: 학교도서관 책등 라벨 색 세트 (000 초록 · 100 빨강 · 200 회갈색 · 300 주황 · 400 진갈색 · 500 하늘 · 600 노랑 · 700 연두 · 800 남색 · 900 보라) */
+.k0{--kc:#00924a;--kt:#fff}.k1{--kc:#e60012;--kt:#fff}.k2{--kc:#9c8a7e;--kt:#fff}.k3{--kc:#ef7a00;--kt:#fff}.k4{--kc:#5e4b3c;--kt:#fff}.k5{--kc:#00a3e8;--kt:#0b2540}.k6{--kc:#f5cc17;--kt:#3a2a00}.k7{--kc:#8cc63f;--kt:#1f3300}.k8{--kc:#1a2c88;--kt:#fff}.k9{--kc:#6b2a8c;--kt:#fff}
+.mine-kdc[class*=" k"]{background:var(--kc);color:var(--kt)}
+.map-cell.on[class*=" k"]{background:var(--kc);border:1px solid var(--kc);color:var(--kt)}
+.map-cell.on[class*=" k"] *{color:inherit!important}
+.map-cell[class*=" k"]:not(.on){border-top:4px solid var(--kc)}
 </style></head><body>
 <main id="home">
  <div class="welcome-copy"><a class="brand" href="#" tabindex="-1"><img class="emblem" src="assets/98154c16dd.png" alt=""><span>운암초등학교<br><strong>함박꽃북토리</strong></span></a>
@@ -788,7 +795,7 @@ function showMine(p,code){mineDedup=false;mineMsg('');useLog('checkin');const li
  /* 책장 탐험 지도 */
  const subj=Array(10).fill(0);rows.forEach(r=>{if(r[4]>=0)subj[r[4]]++});const visited=subj.filter(n=>n>0).length,map=clear('mine-map');
  $('mine-map-title').textContent='책장 탐험 지도 · '+visited+'/10';
- subj.forEach((n,i)=>{const c=el('button','map-cell'+(n?' on':''));c.type='button';c.append(el('b',null,i+'00'),el('span',null,D.subjects[i][0]),el('small',null,n?n+'권':'책 뽑기'));c.setAttribute('aria-label',i+'00 '+D.subjects[i][0]+' '+(n?n+'권 읽었어요':'아직 안 가 본 책장, 누르면 책을 뽑아 줘요'));c.addEventListener('click',()=>{mine.close();openLucky({subj:i})});map.append(c)});
+ subj.forEach((n,i)=>{const c=el('button','map-cell k'+i+(n?' on':''));c.type='button';c.append(el('b',null,i+'00'),el('span',null,D.subjects[i][0]),el('small',null,n?n+'권':'책 뽑기'));c.setAttribute('aria-label',i+'00 '+D.subjects[i][0]+' '+(n?n+'권 읽었어요':'아직 안 가 본 책장, 누르면 책을 뽑아 줘요'));c.addEventListener('click',()=>{mine.close();openLucky({subj:i})});map.append(c)});
  $('mine-map-hint').textContent=visited===10?'모든 책장을 탐험했어요! 대단해요.':'색이 없는 책장을 누르면 그 주제의 책을 뽑아 줘요.';
  /* 다음 권 */
  const read=new Set(rows.map(r=>r[3])),seen=new Map();rows.forEach(r=>{const s=D.books[r[3]][2];if(!s)return;const v=volOf(D.books[r[3]][0],s);if(!seen.has(s))seen.set(s,v||0);else if(v>seen.get(s))seen.set(s,v)});
@@ -799,7 +806,7 @@ function showMine(p,code){mineDedup=false;mineMsg('');useLog('checkin');const li
  const dbox=clear('mine-dedup');if(dupN>0){const lab=el('label','dedup-toggle'),cb=document.createElement('input');cb.type='checkbox';cb.checked=mineDedup;cb.addEventListener('change',()=>{mineDedup=cb.checked;drawList()});lab.append(cb,el('span',null,'같은 책은 한 번만 보기'));dbox.append(lab,el('span','dedup-info','다시 빌린 기록 '+dupN+'번 · 서로 다른 책 '+uniq+'권'))}
  const drawList=()=>{const list=clear('mine-list'),seen=new Set(),likedSeen=new Set(),show=mineDedup?rows.filter(r=>{const t=D.books[r[3]][0];if(seen.has(t))return false;seen.add(t);return true}):rows;
   if(!show.length){empty(list,'아직 대출 기록이 없어요.')}let mkey=null;show.forEach(r=>{const date=origin+r[0],key=iso(date).slice(0,7);if(key!==mkey){mkey=key;const n=show.filter(x=>iso(origin+x[0]).slice(0,7)===key).length;list.append(el('li','mine-month',new Date(date*DAY).getUTCFullYear()+'년 '+monthName(date)+' · '+n+'권'))}const b=D.books[r[3]],li=el('li','mine-book');const ret=typeof r[6]==='number'?el('span','mine-ret',dateLabel(r[6]).replace(/\(.\)/,'')+' 반납'):r[6]===false?el('span','mine-ret out','대출 중'):el('span','mine-ret');const tt=el('span','mine-title',b[0]);if(mineDedup&&cnt.get(b[0])>1)tt.append(el('span','mine-again',cnt.get(b[0])+'번 빌림'));li.append(el('span','mine-date',dateLabel(date)),tt,ret);
-   if(likeOk.has(b[0])&&!likedSeen.has(b[0])){likedSeen.add(b[0]);const lb=likeButton(code,b[0]);if(lb)li.append(lb)}else li.append(el('span'));const tag=el('span','mine-tags');if(r[4]>=0)tag.append(el('span','mine-kdc',r[4]+'00'));if(r[5]>0)tag.append(el('span','mine-late','연체 '+r[5]+'일'));if(typeof r[6]==='number'&&r[6]===origin+r[0])tag.append(el('span','mine-same','당일 반납'));li.append(tag);list.append(li)});
+   if(likeOk.has(b[0])&&!likedSeen.has(b[0])){likedSeen.add(b[0]);const lb=likeButton(code,b[0]);if(lb)li.append(lb)}else li.append(el('span'));const tag=el('span','mine-tags');if(r[4]>=0)tag.append(el('span','mine-kdc k'+r[4],r[4]+'00 '+D.subjects[r[4]][0]));if(r[5]>0)tag.append(el('span','mine-late','연체 '+r[5]+'일'));if(typeof r[6]==='number'&&r[6]===origin+r[0])tag.append(el('span','mine-same','당일 반납'));li.append(tag);list.append(li)});
   const main=$('mine-stats').querySelector('.mine-stat.main');if(main){main.querySelector('span').textContent=mineDedup?'지금까지 읽은 책 (중복 빼고)':'지금까지 빌린 책';main.querySelector('strong').replaceChildren(document.createTextNode(fmt(mineDedup?uniq:rows.length)),el('small',null,'권'))}};
  drawList();
  $('mine-done').focus({preventScroll:true});$('mine-result').scrollTop=0;
@@ -919,7 +926,7 @@ function staleNote(){dataState();try{clRender()}catch(err){}try{fileLabels()}cat
 function fileLabels(){document.querySelectorAll('input[type=file]:not([hidden])').forEach(inp=>{let w=inp.nextElementSibling;if(!w||!w.classList.contains('file-pick')){inp.classList.add('file-native');inp.tabIndex=-1;w=el('span','file-pick');const bt=el('button','file-btn','📂 파일 고르기');bt.type='button';bt.addEventListener('click',()=>inp.click());w.append(bt,el('span','file-name'));inp.after(w);inp.addEventListener('change',()=>fileLabels())}const f=inp.files,nm=w.querySelector('.file-name');nm.textContent=!f||!f.length?'고른 파일 없음':f.length>1?f.length+'개 파일 골랐어요':f[0].name;nm.classList.toggle('has',!!(f&&f.length))})}
 fileLabels();
 /* 교사 화면 상태판: 대출 자료 기준일 · 장서 갱신일 · 인터넷/독서로 · 저장 공간 · 프로그램 버전 */
-const BS_VERSION='2026.12.18 (16판)';
+const BS_VERSION='2026.12.18 (17판)';
 function sysStatus(){const box=$('sys-status');if(!box)return;box.replaceChildren();const cell=(ic,label,val,warn)=>{const c=el('div','sys-cell'+(warn?' warn':''));c.append(el('b',null,ic+' '+label),el('span',null,val));box.append(c);return c},set=(c,val,warn)=>{c.lastChild.textContent=val;c.classList.toggle('warn',!!warn)};
  {const age=D.empty?99:day(localDate())-rawLast,c=D.empty?null:dataCut();cell('📅','대출 자료 기준',D.empty?'없음 — 대출 기록을 넣어 주세요':(c!=null?iso(c).replaceAll('-','.')+'까지':'기록 없음')+(D.updated?' · '+String(D.updated).slice(0,10).replaceAll('-','.')+' 넣음':''),age>7)}
  {const c=cell('📚','장서 목록(catalog.json)','확인 중…');fetch('catalog.json',{cache:'no-cache',headers:{Range:'bytes=0-1023'}}).then(r=>{if(!r.ok&&r.status!==206)throw 0;return r.text()}).then(t=>{const m=t.slice(0,4000).match(/"updated"\s*:\s*"([^"]+)"/);set(c,m?m[1].replaceAll('-','.')+' 갱신':'날짜 정보 없음',!m)}).catch(()=>set(c,'읽지 못함',true))}
