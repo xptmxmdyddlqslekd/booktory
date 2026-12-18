@@ -369,7 +369,7 @@ body.class-lock .scan-hint{visibility:hidden}body.class-lock .news-count{display
 .data-state{margin:0 0 8px;padding:8px 14px;border-radius:10px;background:#eef4ff;color:#1d3f8a;font-weight:700;font-size:15px}
 .data-state.warn{background:#ffecec;color:#a11d1d}
 /* 새로 온 책 */
-.rnews.rnew .ic{background:#e3f5e8}
+.rnews.rnew .ic{background:#dff4e6}.rnews:not(.rnew) .ic{background:#ffe6e0}.rcard li .fr{font-size:12px;font-weight:700;color:#8a5a00;background:#fff1c7;border-radius:999px;padding:2px 8px;margin-right:6px;vertical-align:1px}
 #newbooks{border:0;border-radius:20px;padding:26px 28px;width:min(760px,calc(100vw - 40px));max-height:calc(100vh - 40px);overflow:auto;color:var(--navy);box-shadow:0 20px 60px #172b4a40}
 #newbooks::backdrop{background:#172b4a99}
 .nb-sub{margin:0 0 12px;color:#5b6a7d;font-size:15px}
@@ -916,7 +916,7 @@ function staleNote(){dataState();try{clRender()}catch(err){}try{fileLabels()}cat
 function fileLabels(){document.querySelectorAll('input[type=file]:not([hidden])').forEach(inp=>{let w=inp.nextElementSibling;if(!w||!w.classList.contains('file-pick')){inp.classList.add('file-native');inp.tabIndex=-1;w=el('span','file-pick');const bt=el('button','file-btn','📂 파일 고르기');bt.type='button';bt.addEventListener('click',()=>inp.click());w.append(bt,el('span','file-name'));inp.after(w);inp.addEventListener('change',()=>fileLabels())}const f=inp.files,nm=w.querySelector('.file-name');nm.textContent=!f||!f.length?'고른 파일 없음':f.length>1?f.length+'개 파일 골랐어요':f[0].name;nm.classList.toggle('has',!!(f&&f.length))})}
 fileLabels();
 /* 교사 화면 상태판: 대출 자료 기준일 · 장서 갱신일 · 인터넷/독서로 · 저장 공간 · 프로그램 버전 */
-const BS_VERSION='2026.12.17 (15판)';
+const BS_VERSION='2026.12.18 (16판)';
 function sysStatus(){const box=$('sys-status');if(!box)return;box.replaceChildren();const cell=(ic,label,val,warn)=>{const c=el('div','sys-cell'+(warn?' warn':''));c.append(el('b',null,ic+' '+label),el('span',null,val));box.append(c);return c},set=(c,val,warn)=>{c.lastChild.textContent=val;c.classList.toggle('warn',!!warn)};
  {const age=D.empty?99:day(localDate())-rawLast,c=D.empty?null:dataCut();cell('📅','대출 자료 기준',D.empty?'없음 — 대출 기록을 넣어 주세요':(c!=null?iso(c).replaceAll('-','.')+'까지':'기록 없음')+(D.updated?' · '+String(D.updated).slice(0,10).replaceAll('-','.')+' 넣음':''),age>7)}
  {const c=cell('📚','장서 목록(catalog.json)','확인 중…');fetch('catalog.json',{cache:'no-cache',headers:{Range:'bytes=0-1023'}}).then(r=>{if(!r.ok&&r.status!==206)throw 0;return r.text()}).then(t=>{const m=t.slice(0,4000).match(/"updated"\s*:\s*"([^"]+)"/);set(c,m?m[1].replaceAll('-','.')+' 갱신':'날짜 정보 없음',!m)}).catch(()=>set(c,'읽지 못함',true))}
@@ -1609,16 +1609,16 @@ document.addEventListener('pointerdown',ev=>{if(!qBox.contains(ev.target))qClose
 /* 추천 카드: 지난달 인기 책 + 사서 추천 + 친구 추천 */
 function renderReco(){const box=clear('q-reco');const lm=monthStart(last),A=aggregate(Math.max(origin,lm),last),mn=monthName(last);
  const top=seriesTop(A.books,5);
- const card=(cls,title,items)=>{const c=el('div','rcard '+cls);c.append(el('h3',null,title));const ol=el('ol');items.forEach(([ic,t,kw])=>{const li=el('li');li.dataset.kw=kw;li.append(el('i',null,ic),el('span',null,t));ol.append(li)});c.append(ol);return c};
+ const card=(cls,title,items)=>{const c=el('div','rcard '+cls);c.append(el('h3',null,title));const ol=el('ol');items.forEach(([ic,t,kw])=>{const li=el('li');li.dataset.kw=kw;const sp=el('span');if(ic==='friend'){sp.append(el('b','fr','친구 추천'),document.createTextNode(t))}else sp.textContent=t;li.append(el('i',null,ic==='friend'?'★':ic),sp);ol.append(li)});c.append(ol);return c};
  if(top.length)box.append(card('top','🔥 '+mn+' 인기 책',top.map(b=>[b.rank+'',b.label,b.kw])));
  const picks=(D.picks||[]).filter(p=>p[0]).map(p=>p[0]);for(let i=picks.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[picks[i],picks[j]]=[picks[j],picks[i]]}
  const pk=picks.slice(0,3).map(t=>['★',t,searchKeyword(t)]),seen=new Set(pk.map(x=>x[1]));let lt=[];try{lt=likeTop(5)}catch(e){}
- lt.forEach(([t])=>{if(pk.length<5&&!seen.has(t)){seen.add(t);pk.push(['👍','친구 추천: '+t,searchKeyword(t)])}});
+ lt.forEach(([t])=>{if(pk.length<5&&!seen.has(t)){seen.add(t);pk.push(['friend',t,searchKeyword(t)])}});
  if(pk.length<5){const yr=[...loans.keys()].filter(i=>loans[i]>0&&okBook(i)).sort((a,b)=>loans[b]-loans[a]);const topSet=new Set(top.map(b=>b.series?'s'+D.books[b.key][2]:D.books[b.key][0]));for(const i of yr){if(pk.length>=5)break;const t=D.books[i][0];if(topSet.has(t)||topSet.has('s'+D.books[i][2])||seen.has(t))continue;seen.add(t);pk.push(['📚','올해 인기: '+t,searchKeyword(t)])}}
  if(pk.length){const c=card('pick','⭐ 추천 책',pk);c.append(el('p','more','책 이름을 누르면 독서로에서 바로 찾아요'));box.append(c)}
  box.classList.toggle('one',box.children.length===1);
- {const nbs=newBooks();if(nbs.length){const r=el('div','rnews rnew');r.dataset.newbooks='1';r.append(el('span','ic','🆕'));const tx=el('span','tx');tx.append(el('b',null,'새로 온 책 '+nbs.length+'권'),el('small',null,'최근 두 달 동안 도서관에 들어온 책'));r.append(tx,el('span','go','모아 보기 →'));box.append(r)}}
- let nt=null;try{nt=newsItems().notices[0]}catch(e){}if(nt){const r=el('div','rnews');r.dataset.news='1';r.append(el('span','ic','📢'));const tx=el('span','tx');tx.append(el('b',null,nt[0]));const sub=[nt[1],nt[5],nt[6]].filter(Boolean).join(' · ');if(sub)tx.append(el('small',null,sub));r.append(tx,el('span','go','도서관 소식 보기 →'));box.append(r)}}
+ {const nbs=newBooks();if(nbs.length){const r=el('div','rnews rnew');r.dataset.newbooks='1';{const ic=el('span','ic');ic.innerHTML='<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#1d8048" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h10a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h10"/><path d="M11 7v4M9 9h4"/></svg>';r.append(ic)};const tx=el('span','tx');tx.append(el('b',null,'새로 온 책 '+nbs.length+'권'),el('small',null,'최근 두 달 동안 도서관에 들어온 책'));r.append(tx,el('span','go','모아 보기 →'));box.append(r)}}
+ let nt=null;try{nt=newsItems().notices[0]}catch(e){}if(nt){const r=el('div','rnews');r.dataset.news='1';{const ic=el('span','ic');ic.innerHTML='<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#d1453b" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4h3l7 4V6L7 10H4z"/><path d="M18 9a4 4 0 0 1 0 6"/></svg>';r.append(ic)}const tx=el('span','tx');tx.append(el('b',null,nt[0]));const sub=[nt[1],nt[5],nt[6]].filter(Boolean).join(' · ');if(sub)tx.append(el('small',null,sub));r.append(tx,el('span','go','도서관 소식 보기 →'));box.append(r)}}
 qReco.addEventListener('click',ev=>{if(ev.target.closest('[data-newbooks]')){openNewBooks();return}if(ev.target.closest('[data-news]')){openNews();return}const li=ev.target.closest('li[data-kw]');if(li)qGo(li.dataset.kw)});
 /* 새로 온 책: 장서 목록의 등록일이 최근 60일 안인 책 (책을 누르면 위치·독서로 검색) */
 const newDlg=$('newbooks');
