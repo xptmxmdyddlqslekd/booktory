@@ -575,7 +575,8 @@ dialog::backdrop{-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}
 .pts-more{margin-top:16px;text-align:center;font-weight:800;color:#8a5a00;background:#fff8dc;border-radius:12px;padding:10px}
 .pts-admin{border:2px solid #e3b21b;background:#fffbea}.pts-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #eadfb8;font-size:15px}.pts-row .no{font-weight:900;font-size:18px;min-width:56px;color:#8a5a00}.pts-row .who{flex:1}.pts-row button{font:inherit;font-weight:700;border-radius:8px;padding:5px 10px;border:1px solid #cbd5e3;background:#fff;cursor:pointer}.pts-row button.ok{background:#1f7a45;border-color:#1f7a45;color:#fff}
 /* 선명하게 보기 (모니터가 연한 색을 잘 못 보여 줄 때 · 교사 ⚙️ 설정 · 이 PC에만) */
-html.hc,html.hc dialog{filter:url(#hc-filter)}
+/* 눈 캔버스(.snow)는 필터 밖에 둠: html 전체에 SVG 필터를 걸면 움직이는 눈이 안 보이거나 멈출 수 있음 */
+html.hc body>:not(#home):not(#attract):not(svg):not(script),html.hc #home>:not(.welcome-art),html.hc .welcome-art>:not(.snow),html.hc #attract>:not(.snow){filter:url(#hc-filter)}
 html.hc{--muted:#334155;--line:#9aa6b8;--blue-soft:#d6e4ff}
 html.hc .sub-door,html.hc .home-wide,html.hc .mine-stat,html.hc .map-cell,html.hc .mine-tabs button,html.hc .badge-tile,html.hc .news-card,html.hc .rcard,html.hc .rnews,html.hc .kiosk-box,html.hc .mine-years button,html.hc .dedup-toggle,html.hc .scan-card,html.hc .stat-box,html.hc .mine-stamp{outline:2px solid #8b98ad;outline-offset:-2px}
 html.hc .mine-book{border-bottom:1.5px solid #9aa6b8}
@@ -967,7 +968,7 @@ function staleNote(){dataState();try{fileLabels()}catch(err){}try{sysStatus()}ca
 function fileLabels(){document.querySelectorAll('input[type=file]:not([hidden])').forEach(inp=>{let w=inp.nextElementSibling;if(!w||!w.classList.contains('file-pick')){inp.classList.add('file-native');inp.tabIndex=-1;w=el('span','file-pick');const bt=el('button','file-btn','📂 파일 고르기');bt.type='button';bt.addEventListener('click',()=>inp.click());w.append(bt,el('span','file-name'));inp.after(w);inp.addEventListener('change',()=>fileLabels())}const f=inp.files,nm=w.querySelector('.file-name');nm.textContent=!f||!f.length?'고른 파일 없음':f.length>1?f.length+'개 파일 골랐어요':f[0].name;nm.classList.toggle('has',!!(f&&f.length))})}
 fileLabels();
 /* 교사 화면 상태판: 대출 자료 기준일 · 장서 갱신일 · 인터넷/독서로 · 저장 공간 · 프로그램 버전 */
-const BS_VERSION='2026.12.18 (27판)';
+const BS_VERSION='2026.12.18 (28판)';
 try{localStorage.removeItem('bookstory_cloud_v1');indexedDB.deleteDatabase('firebaseLocalStorageDb')}catch(e){}/* 예전 '집에서도 보기'(온라인 합계 올리기) 기록 — 기능을 없애서 지움 */
 {const c=$('hc-on');if(c){c.checked=document.documentElement.classList.contains('hc');c.addEventListener('change',()=>{document.documentElement.classList.toggle('hc',c.checked);try{localStorage.setItem('bookstory_hc_v1',c.checked?'on':'off')}catch(e){}})}}
 function sysStatus(){const box=$('sys-status');if(!box)return;box.replaceChildren();const cell=(ic,label,val,warn)=>{const c=el('div','sys-cell'+(warn?' warn':''));c.append(el('b',null,ic+' '+label),el('span',null,val));box.append(c);return c},set=(c,val,warn)=>{c.lastChild.textContent=val;c.classList.toggle('warn',!!warn)};
