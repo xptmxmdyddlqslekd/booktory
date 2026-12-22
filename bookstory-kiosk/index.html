@@ -114,6 +114,7 @@ nav button{font-size:17px}.sidebar .brand strong{font-size:17px}.nav-caption{fon
 .admin-row>b{grid-row:1/span 2}
 .mine-head{display:grid;grid-template-columns:112px minmax(0,1fr) auto 90px;gap:12px;font-size:12px;font-weight:700;color:var(--muted);padding-bottom:4px}@media(max-width:560px){.mine-head{display:none}}
 /* 보강: 탐험 지도·다음 권·주제 뽑기·대기 화면·리포트 */
+.od-toggle{font:inherit;color:inherit;text-align:left;border:0;cursor:pointer;align-items:flex-start}.od-sw{font-style:normal;font-size:13px;font-weight:700;color:#c94130;background:#fff;border:1.5px solid #f0b9a8;border-radius:14px;padding:3px 9px;margin-top:4px;white-space:nowrap}
 .mine-stat.good{background:#e9f7f0}.mine-stat.good strong{color:#136447}
 .mine-h3{font-size:16px;font-weight:800;margin:4px 0 6px}.mine-section{margin-bottom:18px}.mine-hint{font-size:13px;color:var(--muted);margin-bottom:8px}
 .mine-map{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
@@ -823,7 +824,7 @@ function showMine(p,code){mineDedup=false;mineMsg('');useLog('checkin');const li
  $('mine-who').textContent='대출증 ****'+code.slice(-4)+' · '+className(D.pupils[p])+' · '+iso(first).replaceAll('-','.')+' ~ '+iso(last).replaceAll('-','.')+' 기록';
  const stats=clear('mine-stats');function stat(label,node,cls){const e=el('div','mine-stat'+(cls?' '+cls:''));e.append(el('span',null,label),node);stats.append(e)}
  stat('지금까지 빌린 책',countNode(rows.length,'권'),'main');if(rows.some(r=>r[0]<0))stat('올해 빌린 책',countNode(rows.filter(r=>r[0]>=0).length,'권'));stat(monthName(last)+'에 빌린 책',countNode(rows.filter(r=>origin+r[0]>=monthStart(last)).length,'권'));
- if(hasOverdue){const ontime=rows.filter(r=>typeof r[6]==='number'&&!(r[5]>0)&&r[6]!==origin+r[0]).length,od=rows.filter(r=>r[5]>0).length;stat('제때 반납',countNode(ontime,'번'),'good');stat('연체',countNode(od,'번'),od?'warn':'')}
+ if(hasOverdue){const ontime=rows.filter(r=>typeof r[6]==='number'&&!(r[5]>0)&&r[6]!==origin+r[0]).length,od=rows.filter(r=>r[5]>0).length;stat('제때 반납',countNode(ontime,'번'),'good');if(!od)stat('연체',countNode(0,'번'),'');else{/* 연체 칸: 누르면 횟수 ↔ 총 일수(반납한 책의 연체 일수 합) 전환 */const odDays=rows.reduce((s,r)=>s+(r[5]>0?r[5]:0),0),c=el('button','mine-stat warn od-toggle');let dayMode=false;c.type='button';const paint=()=>c.replaceChildren(el('span',null,dayMode?'총 연체 일수':'연체 횟수'),countNode(dayMode?odDays:od,dayMode?'일':'번'),el('em','od-sw',dayMode?'⇄ 횟수 보기':'⇄ 일수 보기'));c.addEventListener('click',()=>{dayMode=!dayMode;paint()});paint();stats.append(c)}}
  /* 책장 탐험 지도 */
  const subj=Array(10).fill(0);rows.forEach(r=>{if(r[4]>=0)subj[r[4]]++});const visited=subj.filter(n=>n>0).length,map=clear('mine-map');
  $('mine-map-title').textContent='책장 탐험 지도 · '+visited+'/10';
@@ -970,7 +971,7 @@ function staleNote(){dataState();try{fileLabels()}catch(err){}try{sysStatus()}ca
 function fileLabels(){document.querySelectorAll('input[type=file]:not([hidden])').forEach(inp=>{let w=inp.nextElementSibling;if(!w||!w.classList.contains('file-pick')){inp.classList.add('file-native');inp.tabIndex=-1;w=el('span','file-pick');const bt=el('button','file-btn','📂 파일 고르기');bt.type='button';bt.addEventListener('click',()=>inp.click());w.append(bt,el('span','file-name'));inp.after(w);inp.addEventListener('change',()=>fileLabels())}const f=inp.files,nm=w.querySelector('.file-name');nm.textContent=!f||!f.length?'고른 파일 없음':f.length>1?f.length+'개 파일 골랐어요':f[0].name;nm.classList.toggle('has',!!(f&&f.length))})}
 fileLabels();
 /* 교사 화면 상태판: 대출 자료 기준일 · 장서 갱신일 · 인터넷/독서로 · 저장 공간 · 프로그램 버전 */
-const BS_VERSION='2026.12.21 (30판)';
+const BS_VERSION='2026.12.22 (31판)';
 try{localStorage.removeItem('bookstory_cloud_v1');indexedDB.deleteDatabase('firebaseLocalStorageDb')}catch(e){}/* 예전 '집에서도 보기'(온라인 합계 올리기) 기록 — 기능을 없애서 지움 */
 {const c=$('hc-on');if(c){c.checked=document.documentElement.classList.contains('hc');c.addEventListener('change',()=>{document.documentElement.classList.toggle('hc',c.checked);try{localStorage.setItem('bookstory_hc_v1',c.checked?'on':'off')}catch(e){}})}}
 function sysStatus(){const box=$('sys-status');if(!box)return;box.replaceChildren();const cell=(ic,label,val,warn)=>{const c=el('div','sys-cell'+(warn?' warn':''));c.append(el('b',null,ic+' '+label),el('span',null,val));box.append(c);return c},set=(c,val,warn)=>{c.lastChild.textContent=val;c.classList.toggle('warn',!!warn)};
