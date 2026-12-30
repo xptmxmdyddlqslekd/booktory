@@ -28,7 +28,7 @@ function robot(awake=false,lamps=[]){
  <circle cx="0" cy="-62" r="67" fill="${W}" stroke="${M}" stroke-width="2.500"/><path d="M28-123a67 67 0 0 1 0 122q27-24 27-61t-27-61z" fill="${W2}"/><path d="M-60-92Q0-114 60-92" fill="none" stroke="${M}" stroke-width="2.500"/>
  <path class="glow" d="M-20-113Q0-118 20-113" fill="none" stroke="${B}" stroke-width="5" stroke-linecap="round"/>
  ${[-27,27].map(x=>`<circle cx="${x}" cy="-60" r="23" fill="${M}"/><circle cx="${x}" cy="-60" r="19.500" fill="${C.ink}"/>`).join('')}
- <g class="eye-on">${[-27,27].map(x=>`<circle cx="${x}" cy="-60" r="13.500" fill="none" stroke="${B}" stroke-width="4.500"/><circle cx="${x}" cy="-60" r="5" fill="${B}"/><circle cx="${x+7}" cy="-68" r="3.500" fill="#fff"/>`).join('')}</g>
+ <g class="eye-on">${[-27,27].map(x=>`<circle cx="${x}" cy="-60" r="19.500" fill="#1d3550"/><circle cx="${x}" cy="-60" r="15" fill="#2c5878"/><circle cx="${x}" cy="-60" r="10.500" fill="#1d3550"/><circle cx="${x+6}" cy="-67" r="7" fill="#fff"/><circle cx="${x-7}" cy="-55" r="3.500" fill="#fff"/><path d="M${x-25} -36q0-11 25-11t25 11z" fill="${W}"/><path d="M${x-18} -43q18-8 36 0" fill="none" stroke="${M}" stroke-width="3" stroke-linecap="round"/>`).join('')}<ellipse cx="-44" cy="-31" rx="9" ry="5" fill="#f0a58c" opacity=".7"/><ellipse cx="44" cy="-31" rx="9" ry="5" fill="#f0a58c" opacity=".7"/></g>
  <g class="eye-off" fill="none" stroke="#51636e" stroke-width="4" stroke-linecap="round"><path d="M-38-57q11 7 22 0M16-57q11 7 22 0"/></g></g></g>`}
 
 const pine=(x,y,s,c=C.pine)=>`<path transform="translate(${x} ${y}) scale(${s})" d="M0-150L-34-98H-18L-50-52H-26L-62 0H-9V24H9V0H62L26-52H50L18-98H34Z" fill="${c}"/>`;
