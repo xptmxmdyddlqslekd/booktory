@@ -1,0 +1,54 @@
+/* ===== 웹사이트판 추가 (2026-12) ===== */
+.door-beta{display:inline-block;margin-top:2px;font-size:12px;font-weight:800;color:#6d28d9;background:#f3e8ff;border-radius:999px;padding:2px 9px;white-space:nowrap}
+.sbox-loc{display:flex;align-items:center;gap:12px;margin-top:12px;width:100%;text-align:left;background:#fff;color:var(--navy);border:0;border-radius:14px;padding:10px 14px;cursor:pointer;box-shadow:0 4px 14px #0002}
+.sbox-loc .loc-pin{font-size:24px}.sbox-loc b{display:block;font-size:17px;font-weight:800}.sbox-loc small{display:block;font-size:13px;color:var(--muted);margin-top:1px}
+.sbox-loc:hover,.sbox-loc:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+.empty-banner{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:250;background:#fff7e6;color:#8a4b00;border:1px solid #f5c26b;border-radius:10px;padding:8px 14px;font-size:13px;font-weight:700;box-shadow:0 6px 18px #0002}
+.move-row.need{background:#fff7e6;border-radius:10px;padding:11px 10px}
+.site-note{background:var(--blue-soft);border-radius:10px;padding:9px 12px;margin:0 0 6px;font-size:13px;color:var(--navy)}
+.bk-box{border-color:#b9cdf5}
+.badge-secret.beta{background:#6d28d9}
+.term-box{margin-top:12px;text-align:left}.term-box h4{margin:0 0 6px;font-size:14px}
+.term-tbl{width:100%;border-collapse:collapse;font-size:13px}.term-tbl th,.term-tbl td{border-bottom:1px solid var(--line);padding:5px 6px;text-align:left}.term-tbl th{color:var(--muted);font-weight:700}
+.term-tbl tr.ok td{color:#18794e;font-weight:700}.term-tbl tr.now td{background:#f6f9ff}
+.term-note{font-size:12px;color:var(--muted);margin:6px 0 0}
+.bi-loc{margin-top:10px;background:#fff4e8;border:1px solid #ffd2a8;border-radius:12px;padding:10px 12px;display:grid;gap:4px}
+.bi-loc b{font-size:17px;color:#b4410b}.bi-loc small{font-size:13px;color:var(--muted)}.bi-loc.none{background:#f4f6f9;border-color:var(--line)}.bi-loc.none b{color:var(--navy)}
+.loc-3d{justify-self:start;margin-top:4px;background:#fff;border:1.5px solid #f08a3c;color:#b4410b;border-radius:999px;padding:6px 14px;font-weight:800;font-size:14px;cursor:pointer}
+#locate{border:0;border-radius:20px;padding:0 0 14px;width:min(1180px,calc(100vw - 24px));height:min(760px,calc(100vh - 24px));color:var(--navy);box-shadow:0 20px 60px #172b4a40;overflow:hidden}
+#locate[open]{display:flex;flex-direction:column}
+#locate .lucky-head{padding:16px 22px 8px;margin:0}
+.loc-body{flex:1;min-height:0;display:grid;grid-template-columns:minmax(300px,380px) 1fr;gap:16px;padding:0 22px}
+.loc-left{display:flex;flex-direction:column;gap:10px;min-height:0;overflow:auto}
+.loc-lead{margin:0;font-size:16px}
+.loc-in{display:flex;gap:8px}.loc-in input{flex:1;min-width:0;font-size:26px;font-weight:800;letter-spacing:.08em;padding:8px 12px;border:2px solid #c9d6ee;border-radius:12px}
+.loc-in input:focus{outline:none;border-color:var(--blue)}
+.loc-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.loc-pad button{font-size:20px;font-weight:800;padding:9px 0;border-radius:10px;background:var(--blue-soft);color:var(--navy);border:0;cursor:pointer}
+.loc-pad button[data-k="모두 지우기"],.loc-pad button[data-k="← 한 칸"]{font-size:15px;background:#eef1f5}
+.loc-card{border:1px solid var(--line);border-radius:14px;padding:12px 14px}.loc-card h3{margin:0 0 4px;font-size:18px;line-height:1.35}
+.loc-meta{margin:0;font-size:13px;color:var(--muted)}
+.loc-call{margin:8px 0 0;display:flex;gap:8px;align-items:baseline}.loc-call span{font-size:12px;color:var(--muted)}.loc-call b{font-size:20px;letter-spacing:.02em}
+.loc-where{margin-top:10px;background:#fff4e8;border-radius:10px;padding:10px 12px;display:grid;gap:3px}.loc-where b{font-size:20px;color:#b4410b}.loc-where small{font-size:13px;color:var(--muted)}.loc-where.none{background:#f4f6f9}.loc-where.none b{color:var(--navy);font-size:16px}
+.loc-map{position:relative;min-height:0;border-radius:14px;overflow:hidden;background:#eef2f8;border:1px solid var(--line)}
+.loc-map iframe{width:100%;height:100%;border:0;display:block}
+.loc-maphint{position:absolute;left:10px;bottom:8px;margin:0;font-size:12px;color:var(--muted);background:#ffffffd0;border-radius:6px;padding:2px 8px;pointer-events:none}
+#locate .lucky-actions{padding:10px 22px 0;margin:0}
+@media(max-width:860px){.loc-body{grid-template-columns:1fr;overflow:auto}.loc-map{min-height:360px}}
+.sugg-i{position:relative}
+.sugg-loc{order:9;margin-left:auto;flex-shrink:0;border:0;border-radius:999px;background:#fff1e6;color:#c25a12;font:inherit;font-size:15px;font-weight:800;padding:8px 14px;cursor:pointer}
+.sugg-loc:hover{background:#ffe2cc}
+.sugg-i .n{order:8}
+.stale-note{margin:0 0 10px;padding:10px 14px;border-radius:10px;background:#fff4e5;color:#8a4b00;font-weight:700}
+.snow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+.welcome-art>.art-panel,.welcome-art>.art-label,.welcome-art>.art-bottom{position:relative;z-index:2}
+.attract-inner{position:relative;z-index:2}
+.xmas-lights{position:absolute;left:0;right:0;top:0;height:46px;display:flex;justify-content:space-around;align-items:flex-start;pointer-events:none;z-index:3;background:radial-gradient(120% 46px at 50% -14px,transparent 60%,transparent 61%) ,linear-gradient(transparent,transparent)}
+.xmas-lights::before{content:'';position:absolute;left:-2%;right:-2%;top:-30px;height:52px;border-bottom:2px solid #1e3a2a;border-radius:0 0 50% 50%/0 0 100% 100%}
+.xmas-lights i{position:relative;top:14px;width:11px;height:16px;border-radius:50% 50% 45% 45%;background:var(--c);box-shadow:0 0 12px 3px var(--c);animation:xmas 1.5s var(--d) infinite alternate}
+.xmas-lights i:nth-child(odd){top:20px}
+@keyframes xmas{to{opacity:.35;box-shadow:0 0 2px 0 var(--c)}}
+@media (prefers-reduced-motion:reduce){.xmas-lights i{animation:none}}
+.season-winter #q-box{position:relative;overflow:visible}
+.snowcap2{position:absolute;left:-8px;top:-24px;pointer-events:none;z-index:3;filter:drop-shadow(0 3px 3px rgba(10,42,106,.28))}
+.data-state{margin:0 0 8px;padding:8px 14px;border-radius:10px;background:#eef4ff;color:#1d3f8a;font-weight:700;font-size:15px}
+.data-state.warn{background:#ffecec;color:#a11d1d}

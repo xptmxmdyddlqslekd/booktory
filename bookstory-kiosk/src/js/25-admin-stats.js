@@ -1,0 +1,45 @@
+/* ===== 교사용: 이용 통계 · 반별 출석 · 추천 · 전체 백업 ===== */
+function monthsBack(n){const out=[],d=new Date();for(let i=0;i<n;i++){const x=new Date(d.getFullYear(),d.getMonth()-i,1);out.push(x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0'))}return out}
+function renderStats(){const ms=$('stat-month');if(!ms.options.length){monthsBack(12).forEach(m=>{const o=el('option',null,m.replace('-','년 ')+'월');o.value=m;ms.append(o)})}const mon=ms.value;
+ const u=useLoad(),tot={};let days=0;Object.keys(u).forEach(d=>{if(!d.startsWith(mon))return;days++;Object.entries(u[d]).forEach(([f,n])=>tot[f]=(tot[f]||0)+n)});
+ const a=attLoad()||{};let visits=0,stu=new Set(),openDays=0;Object.keys(a).forEach(d=>{if(!d.startsWith(mon))return;const ks=Object.keys(a[d]);if(ks.length)openDays++;visits+=ks.length;ks.forEach(k=>stu.add(k))});
+ const box=clear('stat-usage'),t=el('table','stat-table');t.innerHTML='<thead><tr><th>항목</th><th>횟수</th></tr></thead>';const tb=el('tbody');
+ [['출석 (하루 1인 1회)',visits+'회 · '+stu.size+'명 · '+openDays+'일']].concat(Object.keys(USE_NAMES).map(f=>[USE_NAMES[f]+' (사용 1회 기준)',(tot[f]||0)+'회'])).forEach(([k,v])=>{const tr=el('tr');tr.append(el('td',null,k),el('td',null,v));tb.append(tr)});t.append(tb);box.append(t);
+ // 반별 출석
+ const cls=clear('stat-class'),m=new Map();Object.keys(a).forEach(d=>{if(!d.startsWith(mon))return;Object.keys(a[d]).forEach(code=>{const p=cardMap[cyrb53((D.cardSalt||'')+code)];const ci=p!==undefined?D.pupils[p]:-1;if(!m.has(ci))m.set(ci,{v:0,s:new Set()});const x=m.get(ci);x.v++;x.s.add(code)})});
+ const t2=el('table','stat-table');t2.innerHTML='<thead><tr><th>학급</th><th>출석한 학생</th><th>출석 횟수</th></tr></thead>';const tb2=el('tbody');D.classes.forEach((c,i)=>{const x=m.get(i)||{v:0,s:new Set()};const tr=el('tr');tr.append(el('td',null,c[0]+'-'+c[1]),el('td',null,x.s.size+' / '+c[2]+'명'),el('td',null,x.v+'회'));tb2.append(tr)});if(m.get(-1)){const tr=el('tr');tr.append(el('td',null,'(명단에 없음)'),el('td',null,m.get(-1).s.size+'명'),el('td',null,m.get(-1).v+'회'));tb2.append(tr)}t2.append(tb2);cls.append(t2);
+ // 시간대별 출석
+ {const hb=clear('stat-hour'),hc=Array(24).fill(0);Object.keys(a).forEach(d=>{if(!d.startsWith(mon))return;Object.values(a[d]).forEach(t=>{const h=parseInt(String(t),10);if(h>=0&&h<24)hc[h]++})});const used=hc.map((n,h)=>[h,n]).filter(([h,n])=>n||(h>=8&&h<=16));
+  if(!hc.some(n=>n))hb.append(el('p','admin-note','이 달에는 출석 기록이 없어요.'));else{const mx=Math.max(...hc),t3=el('table','stat-table');t3.innerHTML='<thead><tr><th>시간</th><th>출석</th></tr></thead>';const tb3=el('tbody');used.forEach(([h,n])=>{const tr=el('tr'),td=el('td'),bar=el('span','hbar');bar.style.width=Math.round(n/mx*140)+'px';td.append(bar,document.createTextNode(n+'회'));tr.append(el('td',null,h+'시'),td);tb3.append(tr)});t3.append(tb3);hb.append(t3)}}
+ // 많이 찾은 검색어 (첫 화면 검색창에 쓴 말, 이 PC에만 저장)
+ {const qb=clear('stat-q'),qm=(jget(Q_KEY,{})[mon])||{},qa=Object.entries(qm).sort((x,y)=>y[1]-x[1]||x[0].localeCompare(y[0],'ko')).slice(0,15);if(!qa.length)qb.append(el('p','admin-note','이 달에는 아직 검색 기록이 없어요. (이번 업데이트부터 모아요)'));else{const ol=el('ol','stat-q');qa.forEach(([tt,k])=>ol.append(el('li',null,tt+' — '+k+'번')));qb.append(ol)}}
+ // 추천(관리 화면으로 옮김)
+ if(!$('stat-likes'))return;const lk=clear('stat-likes'),o=likeLoad()||{},c=new Map();Object.values(o).forEach(mm=>Object.keys(mm).forEach(tt=>c.set(tt,(c.get(tt)||0)+1)));const arr=[...c].sort((x,y)=>y[1]-x[1]).slice(0,15);if(!arr.length)lk.append(el('p','admin-note','아직 추천이 없습니다.'));else{const ol=el('ol','stat-likes');arr.forEach(([tt,k])=>{const li=el('li'+'');li.textContent=tt+' — '+k+'명'+(k<LIKE_MIN?' (공개 전)':'')+(likeHidden(tt)?' (숨김)':'');ol.append(li)});lk.append(ol)}}
+function csvDown(rows,name){const csv='﻿'+rows.map(r=>r.map(v=>/[",\n]/.test(String(v))?'"'+String(v).replace(/"/g,'""')+'"':v).join(',')).join('\r\n'),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download=name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
+$('stat-month').addEventListener('change',renderStats);
+$('stat-export').addEventListener('click',()=>{const u=useLoad(),a=attLoad()||{},rows=[['날짜','출석(명)',...Object.values(USE_NAMES)]];const ds=new Set([...Object.keys(u),...Object.keys(a)]);[...ds].sort().forEach(d=>rows.push([d,a[d]?Object.keys(a[d]).length:0,...Object.keys(USE_NAMES).map(f=>(u[d]||{})[f]||0)]));csvDown(rows,'북토리_이용통계_'+localDate().replaceAll('-','')+'.csv')});
+$('stat-class-export').addEventListener('click',()=>{const a=attLoad()||{},rows=[['월','학급','인원','출석한 학생','출석 횟수']],agg=new Map();Object.keys(a).forEach(d=>{const mon=d.slice(0,7);Object.keys(a[d]).forEach(code=>{const p=cardMap[cyrb53((D.cardSalt||'')+code)],ci=p!==undefined?D.pupils[p]:-1,k=mon+'|'+ci;if(!agg.has(k))agg.set(k,{v:0,s:new Set()});const x=agg.get(k);x.v++;x.s.add(code)})});[...agg].sort().forEach(([k,x])=>{const [mon,ci]=k.split('|'),c=D.classes[+ci];rows.push([mon,c?c[0]+'-'+c[1]:'명단에 없음',c?c[2]:'',x.s.size,x.v])});csvDown(rows,'북토리_반별출석_'+localDate().replaceAll('-','')+'.csv')});
+/* 전체 백업(JSON): 출석·배지·추천·이용 통계 */
+$('all-backup').addEventListener('click',()=>{const o=actBackupObj();const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(o)],{type:'application/json'}));a.download='북토리_전체백업_'+localDate().replaceAll('-','')+'.json';document.body.append(a);a.click();try{localStorage.setItem('bookstory_att_backup',localDate())}catch(e){}setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();attSummary()},500)});
+async function restoreFile(f){try{const o=JSON.parse(await f.text());if(o.type==='bookstory-data')throw new Error('이 파일은 대출 기록 자료예요. 📥 매주 할 일 탭 → ‘가끔 하는 것’ → ‘예전 검색 PC 자료 옮기기’에서 넣어 주세요.');if(o.type!=='bookstory-backup')throw new Error('북토리 전체 백업 파일이 아닙니다.');const g=k=>{try{return JSON.parse(localStorage.getItem(k)||'{}')||{}}catch(e){return {}}};
+ const mergeDay=(cur,inc,sum)=>{Object.entries(inc||{}).forEach(([d,m])=>{cur[d]=cur[d]||{};Object.entries(m).forEach(([k,v])=>{if(sum)cur[d][k]=Math.max(cur[d][k]||0,v);else if(cur[d][k]===undefined)cur[d][k]=v})});return cur};
+ localStorage.setItem(ATT_KEY,JSON.stringify(mergeDay(g(ATT_KEY),o.attendance,false)));localStorage.setItem(USE_KEY,JSON.stringify(mergeDay(g(USE_KEY),o.usage,true)));
+ const lk=g(LIKE_KEY);Object.entries(o.likes||{}).forEach(([c,m])=>{lk[c]=lk[c]||{};Object.entries(m).forEach(([t,d])=>{if(!lk[c][t])lk[c][t]=d})});localStorage.setItem(LIKE_KEY,JSON.stringify(lk));
+ const bd=g(BADGE_KEY);Object.entries(o.badges||{}).forEach(([c,m])=>{bd[c]=bd[c]||{};Object.entries(m).forEach(([k,v])=>{bd[c][k]=Math.max(bd[c][k]||0,v)})});localStorage.setItem(BADGE_KEY,JSON.stringify(bd));
+ if(o.lock&&!localStorage.getItem(LOCK_KEY))localStorage.setItem(LOCK_KEY,JSON.stringify(o.lock));
+ {const vc=g(VAC_KEY);Object.entries(o.vac||{}).forEach(([y,cs])=>{vc[y]=vc[y]||{};Object.entries(cs).forEach(([c,m])=>{const cur=vc[y][c]=vc[y][c]||{};Object.entries(m).forEach(([k,v])=>{cur[k]=Math.max(cur[k]||0,v)})})});localStorage.setItem(VAC_KEY,JSON.stringify(vc))}
+ if(o.vacCfg&&!localStorage.getItem(VAC_CFG_KEY))localStorage.setItem(VAC_CFG_KEY,JSON.stringify(o.vacCfg));
+ {const cr=g('bookstory_dokseoro_v1');Object.entries(o.dokseoro||{}).forEach(([c,v])=>{if(!cr[c])cr[c]=v});localStorage.setItem('bookstory_dokseoro_v1',JSON.stringify(cr))}
+ if(o.points&&!localStorage.getItem('bookstory_points_v1'))localStorage.setItem('bookstory_points_v1',JSON.stringify(o.points));
+ if(o.goal&&!localStorage.getItem('bookstory_goal_v1'))localStorage.setItem('bookstory_goal_v1',JSON.stringify(o.goal));
+ {const bh=g(BADGE_HIST_KEY);Object.entries(o.badgeHist||{}).forEach(([y,cs])=>{bh[y]=bh[y]||{};Object.entries(cs).forEach(([c,m])=>{if(!bh[y][c])bh[y][c]=m})});localStorage.setItem(BADGE_HIST_KEY,JSON.stringify(bh))}
+ if(o.badgeSy&&!localStorage.getItem(BADGE_SY_KEY))localStorage.setItem(BADGE_SY_KEY,o.badgeSy);
+ {const qq=g(Q_KEY);Object.entries(o.queries||{}).forEach(([m,ts])=>{qq[m]=qq[m]||{};Object.entries(ts).forEach(([t,n])=>{qq[m][t]=Math.max(qq[m][t]||0,n)})});localStorage.setItem(Q_KEY,JSON.stringify(qq))}
+ if(o.points&&!localStorage.getItem('bookstory_points_v1'))localStorage.setItem('bookstory_points_v1',JSON.stringify(o.points));
+ if(o.goal&&!localStorage.getItem('bookstory_goal_v1'))localStorage.setItem('bookstory_goal_v1',JSON.stringify(o.goal));if(o.homeWide&&!localStorage.getItem('bookstory_homewide_v1'))localStorage.setItem('bookstory_homewide_v1',JSON.stringify(o.homeWide));
+ renderVacCfg();
+ if(o.likeHide)localStorage.setItem(LIKE_HIDE_KEY,JSON.stringify([...new Set([...likeHideSet(),...o.likeHide])]));if(o.likeCfg&&!localStorage.getItem(LIKE_CFG_KEY))localStorage.setItem(LIKE_CFG_KEY,JSON.stringify(o.likeCfg));renderLikeAdmin();
+ adminLog(['✔ 전체 백업을 불러왔습니다 ('+(o.saved||'')+' 저장분). 이미 있는 기록은 그대로 두고 빠진 것만 채웠습니다.']);attSummary();renderStats();bkSoon()}catch(e){adminLog(['✖ '+e.message])}}
+['all-restore','bk-restore'].forEach(id=>$(id).addEventListener('change',ev=>{const f=ev.target.files[0];ev.target.value='';if(f)restoreFile(f)}));
+
+

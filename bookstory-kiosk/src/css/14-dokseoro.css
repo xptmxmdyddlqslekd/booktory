@@ -1,0 +1,13 @@
+/* 👑 독서로 인증 */
+.crown-tile{display:flex;align-items:center;gap:16px;width:100%;margin:0 0 12px;padding:14px 18px;border-radius:16px;text-align:left;background:linear-gradient(135deg,#fff8dc,#ffeaa6);border:3px solid #e3b21b;box-shadow:0 0 0 3px #fff inset,0 4px 14px rgba(196,140,0,.18);color:inherit;cursor:pointer}
+.crown-tile.locked{background:#f7f5ee;border:3px dashed #d9c27a;box-shadow:none}
+.crown-ico{flex:none;width:72px;height:72px;border-radius:50%;display:grid;place-items:center;font-size:40px;background:#fff;border:3px solid #e3b21b}.crown-tile.locked .crown-ico{border-color:#d9c27a;background:#fbf8ef;font-size:32px}
+.crown-txt{display:flex;flex-direction:column;gap:2px;min-width:0}.crown-txt strong{font-size:21px;font-weight:800;color:#6b4a00}.crown-tile.locked .crown-txt strong{color:#7a6a3a}.crown-tag{align-self:flex-start;font-size:11px;font-weight:800;color:#fff;background:#c08a12;border-radius:5px;padding:1px 7px}.crown-sub{font-size:14px;font-weight:600;color:#6b5a2c;line-height:1.4}
+.crown-cele{position:relative;text-align:center;margin:0 0 12px;padding:18px 16px 16px;border-radius:18px;background:radial-gradient(circle at 50% 0,#fff6c9,#ffd96a);border:3px solid #e3b21b;animation:ccPop .6s cubic-bezier(.2,1.4,.4,1)}
+.cc-crown{display:block;font-size:58px;line-height:1;animation:ccBob 1.6s ease-in-out infinite}.cc-title{margin:6px 0 2px;font-size:26px;font-weight:900;color:#6b4a00}.cc-text{font-size:17px;font-weight:700;color:#5a4200}
+@keyframes ccPop{from{transform:scale(.7);opacity:0}to{transform:none;opacity:1}}@keyframes ccBob{50%{transform:translateY(-6px) rotate(-6deg)}}
+@media (prefers-reduced-motion:reduce){.crown-cele,.cc-crown{animation:none}}
+.bd-ico.crown{background:#fff4c9;border-color:#e3b21b}
+.crown-admin{border:2px solid #e3b21b;background:#fffbea}.crown-admin input{font-size:17px;padding:7px 10px;border:1px solid #d6c27a;border-radius:8px;min-width:240px}.crown-msg{margin-top:6px;font-weight:700;font-size:15px}.crown-msg.ok{color:#1f7a45}.crown-msg.warn{color:#a11d1d}
+@media(max-width:560px){.crown-ico{width:56px;height:56px;font-size:30px}.crown-txt strong{font-size:18px}.crown-sub{font-size:13px}}
+

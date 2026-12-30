@@ -1,0 +1,17 @@
+/* 휴대폰 */
+@media(max-width:560px){
+ html,body{overflow-x:hidden}
+ .sbox-top{flex-wrap:wrap;row-gap:10px}
+ .sbox-top b{font-size:22px!important;white-space:normal!important}
+ .sbox-direct{order:3;margin-left:0!important;font-size:14px!important;padding:6px 12px!important}
+ .sbox-row input{min-width:0}
+ .empty-banner{display:none!important}
+ #mine-home,.scan-hint{display:none!important}
+ #home #news-home{grid-column:1/-1}
+ #home .records-ico,#home .lucky-icon{display:grid!important;place-items:center}
+ .sidebar-bottom{flex-wrap:wrap;justify-content:flex-end}
+ .sidebar .sidebar-bottom>*{display:none!important}
+ .sidebar .sidebar-bottom>.nav-menu-btn{display:block!important;width:auto;padding:8px 14px!important;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:15px!important;font-weight:800;color:var(--navy)!important}
+ .sidebar .sidebar-bottom.open>a,.sidebar .sidebar-bottom.open>button:not(#mine-side){display:block!important;width:100%;padding:12px 6px!important;font-size:16px!important;border-top:1px solid var(--line)}
+}
+

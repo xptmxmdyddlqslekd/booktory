@@ -1,0 +1,14 @@
+name: 검색 PC 조각 검사
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: index.html이 src 조각을 합친 것과 같은지 검사
+        run: node bookstory-kiosk/src/build.js --check

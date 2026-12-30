@@ -1,0 +1,38 @@
+/* ===== 2026-12 디자인 다듬기 ===== */
+.sidebar .sidebar-bottom>.nav-menu-btn{display:none!important}
+/* 검색 PC(큰 화면): 안내 글씨 키우기 · 처음 화면 카드 낮고 아이콘 크게 · 오른쪽 추천 카드 크게 */
+.scan-hint{font-size:18px!important;gap:10px 16px!important;align-items:center}
+.scan-hint span:first-child{background:#fff3c4;border:2px solid #f1d36b;border-radius:14px;padding:10px 18px;font-size:22px;font-weight:800;color:var(--navy)}
+.sbox-note{font-size:16px!important}
+@media(max-height:820px){.scan-hint{font-size:15px!important;gap:6px 12px!important}.scan-hint span:first-child{font-size:18px;padding:6px 14px}}
+.rcard .more{font-size:15px!important}
+.rnews small{font-size:15px}
+@media(min-width:1500px){
+ #home .sub-doors{grid-auto-rows:auto!important}
+ #home .sub-door{display:grid!important;grid-template-columns:auto minmax(0,1fr);column-gap:20px;row-gap:4px;align-content:center;align-items:center;height:auto!important;min-height:0!important;padding:22px 24px!important}
+ #home .sub-door>span:first-child{grid-row:1/span 3;width:68px!important;height:68px!important;margin:0!important;border-radius:18px;font-size:34px}
+ #home .sub-door>:not(:first-child){grid-column:2}
+ #home .sub-door strong{font-size:24px!important}
+ #home .sub-door small{font-size:16px!important}
+ #home .records-ico svg{width:40px;height:40px}
+ #home .lucky-icon{font-size:34px!important}
+ #home .news-ico{font-size:32px!important}
+ #home .door-beta,#home .door-new{justify-self:start}
+}
+@media(min-width:851px) and (min-height:900px){
+ .rcard{padding:20px 22px}
+ .rcard h3{font-size:18px;margin-bottom:10px}
+ .rcard li{font-size:19px;padding:10px 0!important}
+ .rcard li i{min-width:30px;height:30px;font-size:14px;border-radius:8px}
+ .rnews{padding:16px 22px}.rnews b{font-size:19px}.rnews .go{font-size:15px}
+}
+/* 도서관 소식 창: 내용만큼만 */
+#news{height:fit-content!important;max-height:min(860px,calc(100vh - 40px))}
+#news .news-body{flex:0 1 auto;min-height:0}
+#news:has(#news-view:not([hidden])){height:min(860px,calc(100vh - 40px))!important}
+#home{overflow-x:clip}
+/* 기록 화면 왼쪽 아래 링크: 한 가지 색 */
+.sidebar .sidebar-bottom>a,.sidebar .sidebar-bottom>button{color:var(--blue)!important}
+
+/* 팝업이 뜨면 뒤 배경을 살짝 흐리게 (지원 안 되는 브라우저는 어둡게만) */
+dialog::backdrop{-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}

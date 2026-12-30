@@ -1,0 +1,17 @@
+/* 바코드 입력 읽기: 글자(ev.key) → 키 위치(ev.code) → 한글로 바뀐 글자는 두벌식 자판으로 되돌림 */
+const JA={'ㅂ':'Q','ㅈ':'W','ㄷ':'E','ㄱ':'R','ㅅ':'T','ㅛ':'Y','ㅕ':'U','ㅑ':'I','ㅐ':'O','ㅔ':'P','ㅁ':'A','ㄴ':'S','ㅇ':'D','ㄹ':'F','ㅎ':'G','ㅗ':'H','ㅓ':'J','ㅏ':'K','ㅣ':'L','ㅋ':'Z','ㅌ':'X','ㅊ':'C','ㅍ':'V','ㅠ':'B','ㅜ':'N','ㅡ':'M','ㅃ':'Q','ㅉ':'W','ㄸ':'E','ㄲ':'R','ㅆ':'T','ㅒ':'O','ㅖ':'P'};
+const JX={'ㅘ':'ㅗㅏ','ㅙ':'ㅗㅐ','ㅚ':'ㅗㅣ','ㅝ':'ㅜㅓ','ㅞ':'ㅜㅔ','ㅟ':'ㅜㅣ','ㅢ':'ㅡㅣ','ㄳ':'ㄱㅅ','ㄵ':'ㄴㅈ','ㄶ':'ㄴㅎ','ㄺ':'ㄹㄱ','ㄻ':'ㄹㅁ','ㄼ':'ㄹㅂ','ㄽ':'ㄹㅅ','ㄾ':'ㄹㅌ','ㄿ':'ㄹㅍ','ㅀ':'ㄹㅎ','ㅄ':'ㅂㅅ'};
+const HL='ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ',HV='ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ',HT=['','ㄱ','ㄲ','ㄳ','ㄴ','ㄵ','ㄶ','ㄷ','ㄹ','ㄺ','ㄻ','ㄼ','ㄽ','ㄾ','ㄿ','ㅀ','ㅁ','ㅂ','ㅄ','ㅅ','ㅆ','ㅇ','ㅈ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
+function deHangul(str){let o='';for(const ch of String(str)){const c=ch.charCodeAt(0);if(c>=0xAC00&&c<=0xD7A3){const k=c-0xAC00;o+=HL[Math.floor(k/588)]+HV[Math.floor(k%588/28)]+HT[k%28]}else o+=ch}let r='';for(const ch of o){const x=JX[ch]||ch;for(const y of x)r+=JA[y]||y}return r.toUpperCase().replace(/[^0-9A-Z-]/g,'')}
+function codeChar(ev){const k=ev.key||'';if(k.length===1&&/[0-9A-Za-z-]/.test(k))return k.toUpperCase();if(k.length===1&&(JA[k]||JX[k]))return deHangul(k);const c=ev.code||'';let m=c.match(/^Key([A-Z])$/);if(m)return m[1];m=c.match(/^(?:Digit|Numpad)(\d)$/);if(m)return m[1];if(c==='Minus'||c==='NumpadSubtract')return '-';return null}
+const isMod=ev=>/^(Shift|Control|Alt|Meta|CapsLock|HangulMode|HanjaMode|Lang1|Lang2)$/.test(ev.key)||/^(Shift|Control|Alt|Meta)/.test(ev.code||'');
+let mineBuf='';const mi=$('mine-input');
+mi.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.code==='Enter'||ev.code==='NumpadEnter'){ev.preventDefault();const a=deHangul(mi.value),b=mineBuf;const v=a.length>=b.length?a:b,tail=inputTimes.slice(-Math.max(2,v.length));mineBuf='';lookup(v,tail.length>=Math.min(v.length,4)&&isFast(tail));return}if(ev.ctrlKey||ev.altKey||ev.metaKey||isMod(ev))return;const now=performance.now();if(inputTimes.length&&now-inputTimes[inputTimes.length-1]>300)mineBuf='';inputTimes.push(now);if(inputTimes.length>60)inputTimes=inputTimes.slice(-60);if(ev.code==='Backspace'||ev.key==='Backspace'){mineBuf=mineBuf.slice(0,-1);return}const ch=codeChar(ev);if(ch)mineBuf+=ch});
+$('mine-ok').addEventListener('click',()=>{const a=deHangul(mi.value);if(a.length>=mineBuf.length)mi.value=a;mineBuf=''},true);
+$('mine-ok').addEventListener('click',()=>lookup($('mine-input').value,isFast(inputTimes)));
+['mine-home','mine-side'].forEach(id=>$(id).addEventListener('click',openMine));$('mine-close').addEventListener('click',()=>mine.close());$('mine-done').addEventListener('click',()=>mine.close());mine.addEventListener('click',ev=>{if(ev.target===mine)mine.close()});mine.addEventListener('close',()=>{clearTimeout(mineIdle);resetMine()});
+/* 어느 화면에서든 대출증을 찍으면(빠른 입력 + Enter) 바로 내 기록 열기 */
+let scanBuf='',scanTimes=[];
+document.addEventListener('keydown',ev=>{if(mine.open||admin.open||(ev.target.matches&&ev.target.matches('input,textarea,select')))return;const now=performance.now();if(ev.key==='Enter'||ev.code==='Enter'||ev.code==='NumpadEnter'){if(scanBuf.length>=4&&isFast(scanTimes)){ev.preventDefault();const code=scanBuf;scanBuf='';scanTimes=[];routeScan(code)}scanBuf='';scanTimes=[];return}if(isMod(ev))return;const gc=codeChar(ev);if(gc&&!ev.ctrlKey&&!ev.altKey){if(scanTimes.length&&now-scanTimes[scanTimes.length-1]>100){scanBuf='';scanTimes=[]}scanBuf+=gc;scanTimes.push(now)}else if(ev.key!=='Process'){scanBuf='';scanTimes=[]}},true);
+
+

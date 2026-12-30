@@ -1,0 +1,36 @@
+/* 단순화 버전: 기간 버튼, 친구 수 카드, 순위 막대, 오늘의 책 뽑기 */
+.date-box{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px 24px}
+.quick{flex-wrap:wrap;gap:8px}.quick button{font-size:16px;padding:9px 18px;border-radius:9px}.quick button:disabled{opacity:.4;cursor:not-allowed}
+.two-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+.metric strong{line-height:1.3;margin-top:4px}
+.milestones{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.milestone{background:#f6f8fc;border-radius:12px;padding:16px 20px;display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.milestone>span{font-size:17px;font-weight:700}.milestone strong{font-size:34px;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums}.milestone strong small{font-size:16px;font-weight:600;margin-left:4px}
+.milestone:nth-child(2){background:#fff8df}.milestone:nth-child(3){background:#fff0e9}.milestone:nth-child(3) strong{color:#c94130}
+.class-ranks li{grid-template-columns:30px minmax(0,1fr)}.class-ranks .class-track{height:8px}
+.rank-content>.sub{margin-bottom:8px}
+.lucky-door{display:flex;align-items:center;justify-content:space-between;gap:16px;border-radius:16px;padding:16px 24px;text-align:left;background:#fff4d3;border:1px solid #f0dc9a}
+.lucky-door strong{font-size:20px!important}.lucky-door>span:last-child{font-size:22px}
+.lucky-icon{width:42px;height:42px;border-radius:10px;background:var(--yellow);display:grid;place-items:center;font-size:24px;font-weight:800;color:var(--navy);flex-shrink:0;transform:rotate(-8deg)}
+.lucky-door>span:nth-child(2){flex:1}
+.side-lucky{color:#8a5a00!important;font-weight:700!important}
+#lucky{border:0;border-radius:20px;padding:26px 28px;width:min(560px,calc(100vw - 32px));color:var(--navy);box-shadow:0 20px 60px #172b4a40}
+#lucky::backdrop{background:#172b4a99}
+.lucky-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}.lucky-head h2{font-size:24px;font-weight:800;letter-spacing:-.04em}
+.lucky-x{width:40px;height:40px;border-radius:10px;background:#f2f5fb;font-size:18px}
+.lucky-bands{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:18px}
+.lucky-bands button{background:#f2f5fb;border:1px solid #d7e0ed;border-radius:8px;padding:7px 14px;font-size:15px;font-weight:700}
+.lucky-bands button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.lucky-card{display:flex;gap:22px;align-items:center;background:#fff8e5;border-radius:16px;padding:24px 22px;min-height:178px}
+.lucky-art{margin:0 4px;flex-shrink:0}
+.lucky-info{min-width:0}.lucky-kdc{display:inline-block;font-size:13px;font-weight:700;color:var(--blue);background:#fff;border-radius:6px;padding:3px 8px;margin-bottom:8px}
+.lucky-info h3{font-size:22px;line-height:1.45;letter-spacing:-.03em;overflow-wrap:anywhere}
+.lucky-count{margin-top:8px;font-size:15px;font-weight:700;color:#ae3425;min-height:1.5em}
+.lucky-card.spinning h3{opacity:.55}.lucky-card.spinning .lucky-art{animation:wobble .14s infinite alternate}
+@keyframes wobble{from{transform:rotate(-12deg)}to{transform:rotate(-2deg)}}
+.lucky-actions{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:18px}.lucky-actions .primary{font-size:17px;padding:11px 24px}
+.lucky-link{color:var(--blue);font-weight:700;font-size:15px}
+@media(max-width:1150px){.milestones{grid-template-columns:1fr}}
+@media(max-width:560px){.milestone strong{font-size:28px}.lucky-card{flex-direction:column;align-items:flex-start;padding:18px}.lucky-info h3{font-size:19px}#lucky{padding:20px 18px}.lucky-door{padding:14px 17px}.lucky-icon{display:none}.quick button{font-size:14px;padding:7px 12px}}
+@media(prefers-reduced-motion:reduce){.lucky-card.spinning .lucky-art{animation:none}}
+

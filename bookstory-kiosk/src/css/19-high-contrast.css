@@ -1,0 +1,6 @@
+/* 선명하게 보기 (모니터가 연한 색을 잘 못 보여 줄 때 · 교사 ⚙️ 설정 · 이 PC에만) */
+/* 눈 캔버스(.snow)는 필터 밖에 둠: html 전체에 SVG 필터를 걸면 움직이는 눈이 안 보이거나 멈출 수 있음 */
+html.hc body>:not(#home):not(#attract):not(svg):not(script),html.hc #home>:not(.welcome-art),html.hc .welcome-art>:not(.snow),html.hc #attract>:not(.snow){filter:url(#hc-filter)}
+html.hc{--muted:#334155;--line:#9aa6b8;--blue-soft:#d6e4ff}
+html.hc .sub-door,html.hc .home-wide,html.hc .mine-stat,html.hc .map-cell,html.hc .mine-tabs button,html.hc .badge-tile,html.hc .news-card,html.hc .rcard,html.hc .rnews,html.hc .kiosk-box,html.hc .mine-years button,html.hc .dedup-toggle,html.hc .scan-card,html.hc .stat-box,html.hc .mine-stamp{outline:2px solid #8b98ad;outline-offset:-2px}
+html.hc .mine-book{border-bottom:1.5px solid #9aa6b8}

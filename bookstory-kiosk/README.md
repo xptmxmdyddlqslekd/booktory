@@ -9,7 +9,8 @@
 
 | 파일 | 내용 | 고치는 법 |
 |---|---|---|
-| `index.html` | 검색 PC 화면 | Claude에게 부탁 |
+| `index.html` | 검색 PC 화면 (`src/` 조각을 합쳐서 만든 것) | 직접 고치지 않음 |
+| `src/` | 검색 PC 화면을 기능별로 나눈 조각 (`src/README.md`에 목록) | Claude에게 부탁 |
 | `site-data.json`, `posters/` | 추천 도서·도서관 소식·이용 안내·포스터 | 검색 PC 화면에서 Ctrl+Shift+Y → 📢 탭 → 💾 → 이 폴더 고르기 |
 | `locate.json` | 책 위치 찾기 규칙 (별치기호·주제 → 서가, 연·단 범위표) | Claude에게 부탁 |
 | `map/` | 3D 배치도 (책 위치 찾기에서 씀) | Claude에게 부탁 |

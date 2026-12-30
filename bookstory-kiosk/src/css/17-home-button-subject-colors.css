@@ -1,0 +1,21 @@
+/* PR11: 온라인 공개 */
+.pub-note{background:#eef4ff;border-radius:10px;padding:8px 12px;color:#1d3f8a!important;font-weight:700}
+
+/* 기록 화면: 큰 '처음 화면' 버튼 (왼쪽 아래, 스크롤해도 보임) */
+.sidebar>.home-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:58px;margin:16px 0 0;padding:10px 12px;border:0;border-radius:14px;background:var(--blue);color:#fff;font-size:19px;font-weight:800;box-shadow:0 6px 16px rgba(32,92,220,.28);cursor:pointer}
+.sidebar>.home-btn:hover{filter:brightness(1.06)}
+.sidebar>.home-btn:active{transform:translateY(1px)}
+@media(min-width:1600px){.sidebar>.home-btn{min-height:68px;font-size:23px}}
+@media(max-width:850px){
+ .sidebar>.home-btn{position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:30;width:auto;min-height:50px;margin:0;padding:0 20px;font-size:17px;box-shadow:0 6px 18px rgba(20,40,90,.35)}
+ .workspace{padding-bottom:84px!important}
+}
+
+/* 분류 색: 학교도서관 책등 라벨 색 세트 (000 초록 · 100 빨강 · 200 회갈색 · 300 주황 · 400 진갈색 · 500 하늘 · 600 노랑 · 700 연두 · 800 남색 · 900 보라) */
+.k0{--kc:#00924a;--kt:#fff}.k1{--kc:#e60012;--kt:#fff}.k2{--kc:#9c8a7e;--kt:#fff}.k3{--kc:#ef7a00;--kt:#fff}.k4{--kc:#5e4b3c;--kt:#fff}.k5{--kc:#00a3e8;--kt:#0b2540}.k6{--kc:#f5cc17;--kt:#3a2a00}.k7{--kc:#8cc63f;--kt:#1f3300}.k8{--kc:#1a2c88;--kt:#fff}.k9{--kc:#6b2a8c;--kt:#fff}
+.mine-kdc[class*=" k"]{background:var(--kc);color:var(--kt)}
+.mine-kdc{display:inline-block;min-width:44px;text-align:center;font-variant-numeric:tabular-nums}
+.mine-book>.mine-tags{width:48px;justify-content:flex-end}.mine-title>.mine-late,.mine-title>.mine-same{margin-left:6px;vertical-align:1px}
+.map-cell.on[class*=" k"]{background:var(--kc);border:1px solid var(--kc);color:var(--kt)}
+.map-cell.on[class*=" k"] *{color:inherit!important}
+.map-cell[class*=" k"]:not(.on){border-top:4px solid var(--kc)}

@@ -1,0 +1,22 @@
+/* 새로 온 책 */
+.rnews.rnew .ic{background:#dff4e6}.rnews:not(.rnew) .ic{background:#ffe6e0}.rcard li .fr{font-size:12px;font-weight:700;color:#8a5a00;background:#fff1c7;border-radius:999px;padding:2px 8px;margin-right:6px;vertical-align:1px}
+#newbooks{border:0;border-radius:20px;padding:26px 28px;width:min(760px,calc(100vw - 40px));max-height:calc(100vh - 40px);overflow:auto;color:var(--navy);box-shadow:0 20px 60px #172b4a40}
+#newbooks::backdrop{background:#172b4a99}
+.nb-sub{margin:0 0 12px;color:#5b6a7d;font-size:15px}
+.nb-list{list-style:none;margin:0;padding:0;display:grid;gap:8px;max-height:calc(100vh - 260px);overflow:auto}
+.nb-list button{width:100%;display:flex;align-items:center;gap:14px;text-align:left;padding:12px 16px;border:1px solid #e3e8ef;border-radius:14px;background:#fff;color:var(--navy);cursor:pointer;font:inherit}
+.nb-list button:hover,.nb-list button:focus-visible{border-color:#205cd9;background:#f4f8ff}
+.nb-list .nb-new{flex-shrink:0;font-size:12px;font-weight:800;color:#1b7a3a;background:#e3f5e8;border-radius:8px;padding:4px 8px}
+.nb-list .nb-tx{min-width:0;flex:1}.nb-list b{display:block;font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nb-list small{display:block;font-size:13px;color:#6b7789;margin-top:2px}
+.nb-list .nb-go{flex-shrink:0;font-size:13px;font-weight:800;color:#205cd9}
+/* 방학 도전 과제 */
+.vac-box{margin:0 0 14px;padding:14px 16px;border-radius:16px;background:linear-gradient(180deg,#eef6ff,#f8fbff);border:1px solid #d4e5fc}
+.vac-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}.vac-head b{font-size:18px}.vac-head span{font-size:14px;color:#1d3f8a;font-weight:700}
+.vac-goal{margin:10px 0 0;font-weight:800;font-size:15px;color:#8a5a00}.vac-note{margin:4px 0 0;font-size:13px;color:#5b6a7d}
+.badge-past{margin-top:6px}
+.vac-cfg{display:grid;gap:4px;margin-top:8px}
+/* 교사용 통계: 시간대·검색어 */
+.hbar{display:inline-block;height:10px;background:#205cd9;border-radius:4px;vertical-align:middle;margin-right:6px;min-width:2px}
+.stat-q{margin:0;padding-left:22px;font-size:14px;line-height:1.7}
+
