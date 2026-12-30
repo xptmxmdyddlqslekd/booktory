@@ -25,6 +25,8 @@ async function restoreFile(f){try{const o=JSON.parse(await f.text());if(o.type==
  const mergeDay=(cur,inc,sum)=>{Object.entries(inc||{}).forEach(([d,m])=>{cur[d]=cur[d]||{};Object.entries(m).forEach(([k,v])=>{if(sum)cur[d][k]=Math.max(cur[d][k]||0,v);else if(cur[d][k]===undefined)cur[d][k]=v})});return cur};
  localStorage.setItem(ATT_KEY,JSON.stringify(mergeDay(g(ATT_KEY),o.attendance,false)));localStorage.setItem(USE_KEY,JSON.stringify(mergeDay(g(USE_KEY),o.usage,true)));
  const lk=g(LIKE_KEY);Object.entries(o.likes||{}).forEach(([c,m])=>{lk[c]=lk[c]||{};Object.entries(m).forEach(([t,d])=>{if(!lk[c][t])lk[c][t]=d})});localStorage.setItem(LIKE_KEY,JSON.stringify(lk));
+ /* 지난 학년도에 저장한 백업이면 배지는 '지난 학년도 배지'로 넣고, 스페셜 배지만 지금 배지에 */
+ const bSy=+o.badgeSy||syOf(o.saved||localDate()),oldB=!!BADGE_FROM&&bSy<SY_NOW;if(oldB){o.badgeHist=o.badgeHist||{};o.badgeHist[bSy]=Object.assign({},o.badgeHist[bSy],o.badges);const sp=BADGES.filter(b=>b.special).map(b=>b.id);o.badges=Object.fromEntries(Object.entries(o.badges||{}).map(([c,m])=>[c,Object.fromEntries(Object.entries(m).filter(([k])=>sp.includes(k)))]).filter(([,m])=>Object.keys(m).length))}
  const bd=g(BADGE_KEY);Object.entries(o.badges||{}).forEach(([c,m])=>{bd[c]=bd[c]||{};Object.entries(m).forEach(([k,v])=>{bd[c][k]=Math.max(bd[c][k]||0,v)})});localStorage.setItem(BADGE_KEY,JSON.stringify(bd));
  if(o.lock&&!localStorage.getItem(LOCK_KEY))localStorage.setItem(LOCK_KEY,JSON.stringify(o.lock));
  {const vc=g(VAC_KEY);Object.entries(o.vac||{}).forEach(([y,cs])=>{vc[y]=vc[y]||{};Object.entries(cs).forEach(([c,m])=>{const cur=vc[y][c]=vc[y][c]||{};Object.entries(m).forEach(([k,v])=>{cur[k]=Math.max(cur[k]||0,v)})})});localStorage.setItem(VAC_KEY,JSON.stringify(vc))}
@@ -33,7 +35,7 @@ async function restoreFile(f){try{const o=JSON.parse(await f.text());if(o.type==
  if(o.points&&!localStorage.getItem('bookstory_points_v1'))localStorage.setItem('bookstory_points_v1',JSON.stringify(o.points));
  if(o.goal&&!localStorage.getItem('bookstory_goal_v1'))localStorage.setItem('bookstory_goal_v1',JSON.stringify(o.goal));
  {const bh=g(BADGE_HIST_KEY);Object.entries(o.badgeHist||{}).forEach(([y,cs])=>{bh[y]=bh[y]||{};Object.entries(cs).forEach(([c,m])=>{if(!bh[y][c])bh[y][c]=m})});localStorage.setItem(BADGE_HIST_KEY,JSON.stringify(bh))}
- if(o.badgeSy&&!localStorage.getItem(BADGE_SY_KEY))localStorage.setItem(BADGE_SY_KEY,o.badgeSy);
+ if(o.badgeSy&&!oldB&&!localStorage.getItem(BADGE_SY_KEY))localStorage.setItem(BADGE_SY_KEY,o.badgeSy);
  {const qq=g(Q_KEY);Object.entries(o.queries||{}).forEach(([m,ts])=>{qq[m]=qq[m]||{};Object.entries(ts).forEach(([t,n])=>{qq[m][t]=Math.max(qq[m][t]||0,n)})});localStorage.setItem(Q_KEY,JSON.stringify(qq))}
  if(o.points&&!localStorage.getItem('bookstory_points_v1'))localStorage.setItem('bookstory_points_v1',JSON.stringify(o.points));
  if(o.goal&&!localStorage.getItem('bookstory_goal_v1'))localStorage.setItem('bookstory_goal_v1',JSON.stringify(o.goal));if(o.homeWide&&!localStorage.getItem('bookstory_homewide_v1'))localStorage.setItem('bookstory_homewide_v1',JSON.stringify(o.homeWide));

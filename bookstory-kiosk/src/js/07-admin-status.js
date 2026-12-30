@@ -1,5 +1,5 @@
 /* 교사 화면 상태판: 대출 자료 기준일 · 장서 갱신일 · 인터넷/독서로 · 저장 공간 · 프로그램 버전 */
-const BS_VERSION='2026.12.30 (34판)';
+const BS_VERSION='2026.12.30 (35판)';
 try{localStorage.removeItem('bookstory_cloud_v1');indexedDB.deleteDatabase('firebaseLocalStorageDb')}catch(e){}/* 예전 '집에서도 보기'(온라인 합계 올리기) 기록 — 기능을 없애서 지움 */
 {const c=$('hc-on');if(c){c.checked=document.documentElement.classList.contains('hc');c.addEventListener('change',()=>{document.documentElement.classList.toggle('hc',c.checked);try{localStorage.setItem('bookstory_hc_v1',c.checked?'on':'off')}catch(e){}})}}
 function sysStatus(){const box=$('sys-status');if(!box)return;box.replaceChildren();const cell=(ic,label,val,warn)=>{const c=el('div','sys-cell'+(warn?' warn':''));c.append(el('b',null,ic+' '+label),el('span',null,val));box.append(c);return c},set=(c,val,warn)=>{c.lastChild.textContent=val;c.classList.toggle('warn',!!warn)};

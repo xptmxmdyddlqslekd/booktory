@@ -49,6 +49,8 @@ function renderPast(code){const e=$('badge-past');if(!e)return;const h=jget(BADG
   Object.entries(st).forEach(([c,v])=>{const k={};BADGES.filter(b=>b.special).forEach(b=>{if(v[b.id])k[b.id]=v[b.id]});if(Object.keys(k).length)keep[c]=k});
   try{localStorage.setItem(BADGE_HIST_KEY,JSON.stringify(h))}catch(e){}badgeSave(keep)}
  try{localStorage.setItem(BADGE_SY_KEY,String(SY_NOW))}catch(e){}})();
+/* 화면을 켜 둔 채로 3월 1일을 넘기면, 아무도 안 쓰고 있을 때 새로 고쳐서 새 학년으로 넘어감 */
+setInterval(()=>{if(syOf(localDate())!==SY_NOW&&!document.querySelector('dialog[open]')&&!$('home').hidden&&!$('q-home').value)location.reload()},60000);
 {const y=vacLiveYear();if(y){const tb=document.querySelector('[data-mt="badge"]');if(tb&&tb.firstChild&&tb.firstChild.nodeType===3)tb.firstChild.textContent='❄️ 방학 도전 과제';const bn=$('beta-note');if(bn){bn.textContent='❄️ 겨울방학 도전 과제';bn.hidden=false}}}
 function renderVacCfg(){const box=$('vac-cfg');if(!box)return;const off=vacOff();box.replaceChildren();VAC.forEach(v=>{const l=el('label','admin-check'),cb=document.createElement('input');cb.type='checkbox';cb.checked=!off.has(v.id);
  cb.addEventListener('change',()=>{const o=vacOff();if(cb.checked)o.delete(v.id);else o.add(v.id);try{localStorage.setItem(VAC_CFG_KEY,JSON.stringify({off:[...o]}))}catch(e){}bkSoon()});l.append(cb,document.createTextNode(' '+v.icon+' '+v.name+' — '+v.how));box.append(l)})}

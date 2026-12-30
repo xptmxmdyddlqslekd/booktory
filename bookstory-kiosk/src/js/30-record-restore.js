@@ -30,6 +30,7 @@ function actMigrate(code){if(!code)return;let S=null;try{S=localStorage.getItem(
  const mv=(key,fn)=>{try{const o=JSON.parse(localStorage.getItem(key)||'{}');if(fn(o))localStorage.setItem(key,JSON.stringify(o))}catch(e){}};
  mv(ATT_KEY,o=>{let ch=false;Object.values(o).forEach(m=>{if(m&&m[h]!==undefined){if(m[code]===undefined)m[code]=m[h];delete m[h];ch=true}});return ch});
  mv(BADGE_KEY,o=>{if(!o[h])return false;o[code]=o[code]||{};Object.entries(o[h]).forEach(([k,v])=>{o[code][k]=Math.max(o[code][k]||0,v)});delete o[h];return true});
+ mv(BADGE_HIST_KEY,o=>{let ch=false;Object.values(o).forEach(m=>{if(m&&m[h]){m[code]=Object.assign({},m[h],m[code]||{});delete m[h];ch=true}});return ch});
  mv(LIKE_KEY,o=>{if(!o[h])return false;o[code]=Object.assign({},o[h],o[code]||{});delete o[h];return true})}
 function actInfo(){let e=$('act-info');if(!e){e=el('p','admin-note');e.id='act-info';$('att-summary').after(e)}const X=D.act;let note='';try{note=localStorage.getItem(ACT_NOTE_KEY)||''}catch(x){}
  const days=X&&X.att?Object.keys(X.att).length:0,cnt=X&&X.att?Object.values(X.att).reduce((a,m)=>a+Object.keys(m).length,0):0;
