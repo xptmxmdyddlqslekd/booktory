@@ -8,6 +8,8 @@ node bookstory-kiosk/src/build.js --check    # index.html이 조각들과 같은
 node bookstory-kiosk/src/build.js --line 1234  # 화면에 뜬 오류의 줄 번호가 어느 조각인지
 ```
 
+책 위치를 넣는 휴대폰 화면(`../shelf/index.html`)은 `shelf.html`에서 만들어요. 같은 명령으로 함께 만들어져요.
+
 ## 지킬 것
 - `index.html`을 직접 고치지 않기. 조각을 고치고 합친 뒤 **둘 다** 커밋하기 (다르면 PR의 '검색 PC 조각 검사'가 실패).
 - `js/01`~`js/38`은 합치면 **한 함수 안**이라서 이름을 함께 써요. 같은 이름의 `const`·`let`·`function`을 두 번 만들지 않기.
@@ -53,6 +55,7 @@ node bookstory-kiosk/src/build.js --line 1234  # 화면에 뜬 오류의 줄 번
 | `js/32-newbooks-clock.js` | 새로 온 책 창, 시계 |
 | `js/33-admin-students.js` | 교사: 학생 기록 보기 |
 | `js/34-records-new-mark.js` | 기록 갱신 NEW 표시 |
+| `js/35-a-locate-core.js` | 책 위치 계산(칸·따로 둔 책). 입력 화면 `shelf/`도 함께 씀 |
 | `js/35-book-locate.js` | 책 위치 찾기 |
 | `js/36-admin-move-old.js` | 교사: 예전 자료 옮기기 |
 | `js/37-season-phone.js` | 눈·크리스마스 꾸미기, 휴대폰 메뉴 |
