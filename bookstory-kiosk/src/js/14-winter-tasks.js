@@ -2,7 +2,7 @@
    - 출석 과제는 출석 기록으로 바로, 대출 과제는 매달 넣는 대출 기록으로 계산
    - 4개 이상 해내면 3월부터 '겨울방학 완주' 스페셜 배지 (기록은 이 PC에 보관: bookstory_vac_v1)
    - 3월 1일(2027년부터)에 배지를 새로 시작하고, 지난 학년도 배지는 bookstory_badges_hist_v1에 보관 */
-const VAC_KEY='bookstory_vac_v1',VAC_CFG_KEY='bookstory_vaccfg_v1',BADGE_HIST_KEY='bookstory_badges_hist_v1',BADGE_SY_KEY='bookstory_badges_sy',Q_KEY='bookstory_queries_v1',VAC_FIRST=2027,RESET_FROM=2027,VAC_NEED=4;
+const VAC_KEY='bookstory_vac_v1',VAC_CFG_KEY='bookstory_vaccfg_v1',BADGE_HIST_KEY='bookstory_badges_hist_v1',BADGE_SY_KEY='bookstory_badges_sy',Q_KEY='bookstory_queries_v1',VAC_FIRST=2027,RESET_FROM=2027,VAC_NEED=4,VAC_CLOSE={2027:'2월 18일'};
 const syOf=ds=>{const y=+ds.slice(0,4);return +ds.slice(5,7)<3?y-1:y};
 const SY_NOW=syOf(localDate()),BADGE_FROM=SY_NOW>=RESET_FROM?SY_NOW+'-03-01':'';
 const VAC=[
@@ -37,7 +37,7 @@ function vacCalc(code,rows,y){const W=vacWinOf(y),f=day(W.from),t=day(W.to),o=at
 function vacDoneFor(code,rows){const t=localDate(),y=+t.slice(0,4),vy=+t.slice(5,7)<=2?y-1:y;if(vy<VAC_FIRST)return 0;const R=vacCalc(code,rows,vy);return R.need&&R.n>=R.need?1:0}
 {const t=localDate(),y=+t.slice(0,4),vy=+t.slice(5,7)<=2?y-1:y,b=BADGES.find(x=>x.id==='vacdone');if(b&&vy>=VAC_FIRST)b.name=vy+' 겨울방학 완주'}
 function renderVac(code,rows){const box=$('vac-box');if(!box)return;const y=vacLiveYear();if(!y){box.hidden=true;return}const R=vacCalc(code,rows,y);if(!R.list.length){box.hidden=true;return}
- box.hidden=false;box.replaceChildren();const h=el('div','vac-head');h.append(el('b',null,'❄️ '+y+' 겨울방학 도전 과제'),el('span',null,'2월 말까지 · '+R.n+' / '+R.list.length+'개 해냈어요'));box.append(h);
+ box.hidden=false;box.replaceChildren();const h=el('div','vac-head');h.append(el('b',null,'❄️ '+y+' 겨울방학 도전 과제'),el('span',null,(VAC_CLOSE[y]?'도서관은 '+VAC_CLOSE[y]+'까지 열어요':'2월 말까지')+' · '+R.n+' / '+R.list.length+'개 해냈어요'));box.append(h);
  const g=el('div','badge-grid vac-grid');R.list.forEach(x=>{const ok=x.v>=x.goal,t=el('button','badge-tile '+(ok?'lv3 max':'locked'));t.type='button';t.append(el('span','badge-ico',x.icon),el('span','badge-name',x.name),el('span','badge-lv',ok?'완료':Math.min(x.v,x.goal)+' / '+x.goal+x.u));if(!ok){const pb=el('span','badge-prog'),f=el('i');f.style.width=Math.min(100,x.v/x.goal*100)+'%';pb.append(f);t.append(pb)}t.setAttribute('aria-label',x.name+(ok?' 완료':' 아직'));t.addEventListener('click',()=>openBadge({b:{id:x.id,icon:x.icon,name:x.name,how:x.how,goals:[x.goal],u:x.u},v:x.v,lv:ok?1:0}));g.append(t)});box.append(g);
  const left=Math.max(0,R.need-R.n);box.append(el('p','vac-goal',left?'🎖️ '+R.need+'개 이상 해내면 3월에 ‘겨울방학 완주’ 스페셜 배지를 받아요! (앞으로 '+left+'개)':'🎖️ 방학 완주 성공! 3월에 ‘겨울방학 완주’ 스페셜 배지가 생겨요.'));
  box.append(el('p','vac-note','출석 과제는 바로바로, 대출 과제는 매주 월요일에 반영돼요. 아래는 올해 배지예요.'))}

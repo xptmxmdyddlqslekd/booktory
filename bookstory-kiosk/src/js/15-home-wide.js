@@ -12,7 +12,8 @@ function hwGoal(){if(D.empty||!RAW_EVENTS.length)return null;const P=goalPeriods
 let hwTimer=null,hwIdx=0;
 function hwRender(){const b=$('home-wide');if(!b)return;clearInterval(hwTimer);hwTimer=null;const mode=hwMode();if(mode==='off'){b.hidden=true;return}
  const A=hwAtt(),E=hwEvt(),G=hwGoal();let list=[];
- if(mode==='auto')list=[A?'att':(G?'goal':(E?'evt':null))];
+ if(mode==='auto'&&G&&G.vac)list=[E?'evt':null,A?'att':null,'goal'];
+ else if(mode==='auto')list=[A?'att':(G?'goal':(E?'evt':null))];
  else if(mode==='rotate')list=[E?'evt':null,A?'att':null,G?'goal':null];
  else list=[mode==='att'&&A?'att':mode==='evt'&&E?'evt':mode==='goal'&&G?'goal':(E?'evt':A?'att':G?'goal':null)];
  list=list.filter(Boolean);if(!list.length){b.hidden=true;return}

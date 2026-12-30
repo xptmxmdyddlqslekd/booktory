@@ -25,8 +25,10 @@ const BADGES=[
  {id:'beta',special:1,icon:'🧪',name:'12월 시범 탐험대',u:'번',goals:[1,5,10],how:'2026년 12월 시범 운영 기간에 출석 체크하기 (12월에만 받을 수 있어요)',v:c=>c.betaDays}];
 const BETA_LIVE=localDate()<'2027-01-01';if(!BETA_LIVE){const b=BADGES.find(x=>x.id==='beta');b.name='베타 테스터';b.how='2026년 12월 시범 운영 때 출석 체크에 참여한 친구만 받은 스페셜 배지예요.'}
 const CLEAN_MIN=15;
+/* 독서교실처럼 신청한 친구만 오는 날: 못 온 친구의 연속 출석이 끊기지 않게 함 */
+const ATT_SKIP=new Set(['2027-01-04','2027-01-05']);
 let firstBy=null;const sameDayLoan=r=>typeof r[6]==='number'&&r[6]===origin+r[0];const wk=d=>Math.floor((d+3)/7);
-function badgeStats(p,code,rows){const sameN=rows.filter(sameDayLoan).length,rowsIn=rows;rows=rows.filter(r=>!sameDayLoan(r));const allRows=rows;if(BADGE_FROM){const f=day(BADGE_FROM);rows=rows.filter(r=>origin+r[0]>=f)}const o=attLoad()||{},open=Object.keys(o).filter(d=>Object.keys(o[d]).length&&(!BADGE_FROM||d>=BADGE_FROM)).sort(),mine=open.filter(d=>o[d][code]);
+function badgeStats(p,code,rows){const sameN=rows.filter(sameDayLoan).length,rowsIn=rows;rows=rows.filter(r=>!sameDayLoan(r));const allRows=rows;if(BADGE_FROM){const f=day(BADGE_FROM);rows=rows.filter(r=>origin+r[0]>=f)}const o=attLoad()||{},open=Object.keys(o).filter(d=>Object.keys(o[d]).length&&(!BADGE_FROM||d>=BADGE_FROM)&&(!ATT_SKIP.has(d)||o[d][code])).sort(),mine=open.filter(d=>o[d][code]);
  let best=0,cur=0;open.forEach(d=>{if(o[d][code]){cur++;best=Math.max(best,cur)}else cur=0});
  const perMonth={};mine.forEach(d=>{perMonth[d.slice(0,7)]=(perMonth[d.slice(0,7)]||0)+1});
  const subj=Array(10).fill(0);rows.forEach(r=>{if(r[4]>=0)subj[r[4]]++});
