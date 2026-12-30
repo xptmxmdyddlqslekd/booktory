@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>로즈 제어실</title><link rel="stylesheet" href="fonts/display.css"><link rel="stylesheet" href="common.css">
+<style>
+html,body{height:100%}body{overflow:hidden;background:var(--ink);color:var(--snow)}
+#scene,#scene svg{position:fixed;inset:0;width:100%;height:100%}
+.zone{filter:grayscale(1) brightness(.5);transition:filter 2.4s}.zone.on{filter:none}
+.beach,.wreck{filter:brightness(.62) saturate(.55);transition:filter 2.4s}
+.night{opacity:.42;transition:opacity 2.4s;pointer-events:none}
+body[data-on="1"] .night{opacity:.32}body[data-on="2"] .night{opacity:.22}body[data-on="3"] .night{opacity:.12}body[data-on="4"] .night{opacity:0}
+body[data-on="4"] .beach,body[data-on="4"] .wreck{filter:none}
+.fall{animation:fall 9s linear infinite}@keyframes fall{from{transform:translateY(-50px)}to{transform:translateY(70px)}}
+.z-snow .fall,.z-sky .flock,.z-wave path{animation-play-state:paused}.zone.on .fall,.zone.on .flock,.zone.on path{animation-play-state:running}
+.flock{animation:drift 14s ease-in-out infinite alternate}@keyframes drift{from{transform:translateX(-50px)}to{transform:translateX(70px)}}
+.w1{animation:wv 7s linear infinite}.w2{animation:wv 5s linear infinite reverse}@keyframes wv{from{transform:translateX(0)}to{transform:translateX(-200px)}}
+.w2{animation-name:wv2}@keyframes wv2{from{transform:translateX(0)}to{transform:translateX(-200px)}}
+.lamp{transition:fill 1s 1s}
+.robot .r-head{transform-box:fill-box;transform-origin:50% 90%;transform:rotate(9deg);transition:transform 1.4s}.robot.awake .r-head{transform:none}
+.robot.awake .r-arm.r{transform-origin:82px 60px;animation:wave 1.1s ease-in-out 5 alternate}@keyframes wave{from{transform:rotate(-112deg)}to{transform:rotate(-142deg)}}
+.ui{position:fixed;inset:0;display:grid;grid-template-rows:auto 1fr auto;padding:clamp(14px,2.4vw,40px)}
+header{display:flex;justify-content:space-between;align-items:flex-start;gap:20px}
+h1{font:400 clamp(30px,3.6vw,64px)/1.05 var(--disp);margin:0;letter-spacing:.01em}
+.power{margin-top:8px;font-size:clamp(17px,1.5vw,26px);font-weight:800;color:var(--sun)}
+#clock{font:400 clamp(54px,7.4vw,136px)/.9 var(--disp);font-variant-numeric:tabular-nums;text-align:right;min-width:4.2ch}
+#clock.late{color:var(--sun)}#clocknote{text-align:right;font-weight:800;font-size:clamp(15px,1.2vw,21px)}
+.story{align-self:center;width:min(33vw,560px);background:var(--snow);color:var(--ink);padding:clamp(18px,1.8vw,32px);border-radius:4px;border-left:12px solid var(--sun)}
+.story h2{font:400 clamp(24px,2.3vw,42px)/1.15 var(--disp);margin:0 0 10px}.story p{margin:0 0 10px;font-size:clamp(17px,1.35vw,25px)}
+.story form{display:flex;gap:10px;margin-top:16px}
+input.code{width:100%;min-width:0;background:#fff;border:3px solid var(--ink);border-radius:4px;padding:6px 14px;font:400 clamp(26px,2.5vw,44px)/1.3 var(--disp);letter-spacing:.08em;color:var(--ink)}
+.go{background:var(--ink);color:var(--snow);font-weight:800;padding:10px 24px;border-radius:4px;white-space:nowrap;font-size:clamp(18px,1.4vw,26px)}.go:hover{background:var(--night)}
+.help{border-top:3px solid var(--ink);margin-top:14px;padding-top:12px;display:grid;gap:8px}.help div{display:flex;gap:12px;align-items:flex-start;font-size:clamp(15px,1.12vw,21px);line-height:1.4}.help i{flex:none;width:34px;height:34px;color:var(--c)}
+#maps{position:fixed;right:clamp(14px,2.4vw,40px);top:25vh;width:min(36vw,56vh,690px);background:var(--ink);padding:14px;border-radius:4px}#maps h2{font:400 clamp(20px,1.7vw,31px)/1.2 var(--disp);margin:0 0 10px;color:var(--sun)}#maps .g{display:grid;grid-template-columns:1fr 1fr;gap:5px}#maps .g>div{aspect-ratio:1188/840;background:var(--night);display:grid;place-items:center}#maps .board{width:100%;display:block}#maps .screw{height:46%;opacity:.35}
+#sbtn{position:fixed;right:clamp(14px,2.4vw,40px);bottom:calc(clamp(14px,2.4vw,40px) + max(102px,7.2vw));background:var(--sun);color:var(--ink);font-weight:800;border-radius:4px;padding:9px 20px;display:flex;align-items:center;gap:12px;font-size:clamp(17px,1.3vw,24px)}#sbtn .screw{height:44px}
+.msg{min-height:1.6em;margin:10px 0 0!important;font-weight:800;color:#a53d1c}
+.shake{animation:sh .4s}@keyframes sh{25%{transform:translateX(-9px)}50%{transform:translateX(9px)}75%{transform:translateX(-5px)}}
+.teams{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(8px,1vw,18px)}
+.team{display:flex;align-items:center;gap:14px;text-align:left;background:var(--ink);color:var(--snow);padding:12px 18px;border-radius:4px;border-bottom:8px solid var(--c);font-size:clamp(15px,1.2vw,21px);min-height:84px}
+.team i{flex:none;width:clamp(38px,3.6vw,64px);aspect-ratio:1}.team b{display:block;font:400 clamp(20px,1.8vw,33px)/1.2 var(--disp)}
+button.team:hover{background:var(--night)}.team.on{background:var(--c);border-color:var(--sun)}
+dialog{border:0;border-radius:4px;padding:28px;background:var(--snow);color:var(--ink);width:min(560px,92vw)}dialog::backdrop{background:rgba(10,18,30,.7)}
+dialog h2{font:400 34px/1.2 var(--disp);margin:0 0 8px}#askp{font-size:23px;margin:0 0 14px}dialog form{display:flex;gap:10px}
+#ask{border-top:14px solid var(--c)}
+#tbtn{position:fixed;right:10px;top:4px;background:none;color:var(--snow);opacity:.75;font-size:16px;padding:4px 10px;z-index:2}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0}.row b{width:100%}
+.b{background:#fff;border:2px solid var(--ink);border-radius:4px;padding:7px 14px;font-weight:800}.b:disabled{opacity:.4}.b.x{border-color:#a53d1c;color:#a53d1c}
+#min{width:80px;padding:6px;border:2px solid var(--ink);border-radius:4px}
+#flash{position:fixed;inset:0;background:var(--sun);opacity:0;pointer-events:none}#flash.f{animation:fl 1.1s}@keyframes fl{10%{opacity:.75}to{opacity:0}}
+@media(max-width:900px){body{overflow:auto}.ui{position:relative;min-height:100%;gap:16px}.story{width:100%}.teams{grid-template-columns:1fr 1fr}}
+</style></head>
+<body data-on="0"><div id="scene"></div><div id="flash"></div>
+<div class="ui"><header><div><h1>로즈를 깨워라</h1><div class="power" id="power"></div></div><div><div id="clock" role="timer">40:00</div><div id="clocknote"></div></div></header>
+<section class="story" id="story" aria-live="polite"></section><div class="teams" id="teams"></div></div>
+<section id="maps" hidden><h2>황금 나사가 보여 준 지도</h2><div class="g"></div></section><button id="sbtn" hidden></button><button id="tbtn">선생님</button>
+<dialog id="ask"><h2 id="askh"></h2><p id="askp"></p><form id="askf"><input class="code" id="askc" autocomplete="off" spellcheck="false" maxlength="12" aria-label="암호나 번호"><button class="go">켜기</button></form><p class="msg" id="askm" role="alert"></p><button class="b" id="askx">닫기</button></dialog>
+<dialog id="tea"><h2>선생님 메뉴</h2>
+<div class="row"><b>시간</b><button class="b" data-t="pause"></button><button class="b" data-t="p5">5분 더</button><button class="b" data-t="m5">5분 빼기</button><label>전체 시간 <input id="min" type="number" min="5" max="120"> 분</label></div>
+<div class="row"><b>모둠 기억 (암호 없이 켜고 끄기)</b><span id="tt" class="row" style="margin:0"></span></div>
+<div class="row"><b>도움말 바로 띄우기</b><span id="th" class="row" style="margin:0"></span></div><div class="row"><b>단계</b><button class="b" data-t="prev">이전 단계로</button><button class="b" data-t="next">다음 단계로</button></div>
+<div class="row"><b>그 밖에</b><button class="b" data-t="snd"></button><button class="b" data-t="full">전체 화면</button><button class="b x" data-t="reset">처음부터 다시</button></div>
+<button class="go" data-t="close">닫기</button></dialog>
+<script src="art.js"></script><script>
+/* 정답은 화면 코드에서 바로 읽히지 않게 섞어 둔 값이에요. 바꾸는 법은 README.md */
+const H=s=>{let h=2166136261;for(const c of 'rose:'+s){h^=c.codePointAt(0);h=Math.imul(h,16777619)>>>0}return h};
+const ANSWER={wave:[2602967413,2457107715],wood:[3635385296,2942685449],sky:[2414274839,1270757634],snow:[30147803,1998163833],wave1:[2732004485],wood1:[2975077385],sky1:[2542221656],snow1:[2978747167],box1:[786015337],box2:[834897567],screw:[1472373771,3502759860,3384477884,1154731843]};
+/* 늦은 모둠에게 저절로 나오는 도움말: [시작하고 몇 분 뒤, 글] */
+const HELP0=[[8,'대원끼리 종이를 바꿔 한 번 더 풀어 보세요.'],[11,'2번 대원은 톱니바퀴부터, 3번 대원은 자리가 정해진 동물부터 구해 보세요.']];
+const HELP1={wave:[[15,'책은 혜움다움의 500 기술과학 책장에, 카드는 벽난로 근처에 있어요.']],wood:[[15,'책은 일반도서의 400 자연과학 책장에, 카드는 나무 기둥 근처에 있어요.']],sky:[[15,'책은 그림책 방에, 카드는 게시판 근처에 있어요.']],snow:[[15,'책은 일반도서의 100 철학 책장에, 카드는 신착도서 전시 서가 근처에 있어요.']]};
+const LAST=[19,'책 등의 맨 윗줄 숫자가 작은 것부터 놓아요. 그래도 막히면 선생님께 도움 카드를 받으세요.'];
+const KS=['wave','wood','sky','snow'],KEY='robot_room_v1',$=id=>document.getElementById(id);
+const fresh=()=>({stage:0,on:[],lv1:[],scr:[],maps:[],more:{},mins:40,end:0,left:0,paused:false,done:0,snd:true});
+let S=fresh();try{S=Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const clean=s=>s.normalize('NFC').toLowerCase().replace(/[\s.,!'"-]/g,'');
+const ok=(k,v)=>ANSWER[k].includes(H(clean(v)));
+/* 소리 */
+let AC;const tone=(fs,d=.16,type='triangle')=>{if(!S.snd)return;try{AC=AC||new AudioContext();AC.resume();fs.forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+i*d;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.22,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d*1.7);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d*2)})}catch(e){}};
+const good=()=>tone([392,523,659,784]),bad=()=>tone([196,165],.2,'sine'),grand=()=>tone([262,330,392,523,659,784,1047],.2);
+/* 시간 */
+const left=()=>S.stage==0?S.mins*6e4:S.done?S.left:S.paused?S.left:S.end-Date.now();
+const fmt=ms=>{const s=Math.ceil(Math.abs(ms)/1000);return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
+let warned='';function tick(){const l=left(),late=l<0;$('clock').textContent=(late?'+':'')+fmt(l);$('clock').classList.toggle('late',late||l<=3e5&&S.stage>0);
+ $('clocknote').textContent=S.stage==0?'제한 시간':S.done?'걸린 시간 '+fmt(S.mins*6e4-l):S.paused?'잠깐 멈춤':late?'비상 전력으로 버티는 중. 끝까지 해 봐요!':l<=3e5?'전력이 얼마 남지 않았어요':'남은 전력';
+ if(S.stage>0&&!S.done&&!S.paused){const w=late?'0':l<=3e5?'5':'';if(w&&w!==warned&&warned!==null){warned=w;tone([440,440],.25)}if(S.stage==1&&$('help'))help()}}
+/* 단계마다 나오는 이야기 */
+const form=(ph,b)=>`<form id="sf"><input class="code" id="sc" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="${ph}" aria-label="${ph}"><button class="go">${b}</button></form><p class="msg" id="sm" role="alert"></p>`;
+const STORY=[
+ ()=>`<h2>구조 신호가 잡혔어요</h2><p>폭풍에 떠밀려 온 로봇 로즈가 멈췄어요. 로즈의 기억 네 조각이 이 도서관에 흩어졌어요.</p><p>대원마다 풀 문제가 달라요. 한 명도 빠짐없이 답을 찾아야 로즈를 깨울 수 있어요.</p><button class="go" id="start">구조 시작</button>`,
+ ()=>`<h2>${S.on.length?`기억 ${S.on.length}개가 돌아왔어요`:'흩어진 기억을 찾으세요'}</h2>${S.on.length?`<p><b>${S.on.map(k=>ART.TEAM[k].name).join(', ')} 모둠</b>은 금고에서 나온 조각으로 지도를 맞추세요. 다 맞추면 도서관에 숨은 황금 나사 네 개를 찾아 주세요. 나사 번호를 넣으면 지도 그림이 나타나요.</p>`:'<p>세 대원의 숫자를 모아 확인 번호를 넣으세요. 맞으면 두 번째 미션이 열려요.</p><p>두 번째 미션까지 풀면 책 금고가 열리고 기억 암호가 나와요.</p>'}<div class="help" id="help" hidden></div>`,
+ ()=>`<h2>이제 힘을 합칠 차례예요</h2><p>네 모둠이 맞춘 지도를 이어 큰 지도 한 장을 만드세요. 로즈의 발자국이 만나는 그림 순서대로 숫자 카드를 놓으면 금고 번호가 돼요.</p>${form('네 자리 번호','확인')}`,
+ ()=>`<h2>빛으로만 보이는 글이 있어요</h2><p>번호 금고에서 나온 라이트로 큰 지도를 비춰 보세요. 숨은 질문의 답이 로즈를 깨울 마지막 번호예요.</p>${form('네 자리 번호','로즈 깨우기')}`,
+ ()=>`<h2>안녕하세요, 저는 로즈예요</h2><p>여러분이 용기, 친절, 가족, 우정의 기억을 모두 찾아 주었어요. 고마워요.</p><p>방금 그 번호로 마지막 금고를 열어 보세요. 제 편지가 있어요.</p>`];
+function draw(){const all=S.stage>=2,on=all?KS:S.on;document.body.dataset.on=on.length;
+ KS.forEach(k=>{const z=document.querySelector('.zone[data-k='+k+']');z.classList.toggle('on',on.includes(k));const l=document.querySelector('.lamp[data-k='+k+']');l.style.fill=on.includes(k)?ART.C.sun:'';l.nextElementSibling.style.stroke=on.includes(k)?ART.C.ink:''});
+ document.querySelector('.robot').classList.toggle('awake',S.stage==4);
+ $('power').textContent=S.stage==4?'로즈가 깨어났어요':'로즈의 기억 '+on.length*25+'%';
+ $('story').innerHTML=STORY[S.stage]();
+ $('teams').innerHTML=S.stage==1?KS.map(k=>{const t=ART.TEAM[k],o=on.includes(k),tag=o?'div':'button';return `<${tag} class="team ${o?'on':''}" data-k="${k}" style="--c:${t.color}"><i>${ART.sym(k)}</i><span><b>${t.name} 모둠</b>${o?'기억이 돌아왔어요':S.lv1.includes(k)?'기억 암호 넣기':'확인 번호 넣기'}</span></${tag}>`}).join(''):'';
+ const seen=S.stage>0&&S.stage<4;$('sbtn').hidden=!(seen&&S.stage<3&&(S.on.length||S.stage==2)&&S.scr.length<4);$('sbtn').innerHTML=ART.screw()+`황금 나사 넣기 (${S.scr.length}/4)`;$('maps').hidden=!(S.maps.length&&(S.stage==1||S.stage==2));$('maps').lastElementChild.innerHTML=['wave','sky','snow','wood'].map(k=>`<div>${S.maps.includes(k)?ART.board(k,{hide:true}):ART.screw()}</div>`).join('');helpKey='';help();
+ const f=$('sf');if(f)f.onsubmit=e=>{e.preventDefault();const v=$('sc').value;if(!clean(v))return;if(ok(S.stage==2?'box1':'box2',v)){flash();setStage(S.stage+1)}else{bad();$('sm').textContent=S.stage==2?'열리지 않아요. 로즈가 서 있는 곳부터 발자국을 다시 따라가 보세요.':'로즈가 대답하지 않아요. 로즈가 자기를 소개하던 장면을 떠올려 보세요.';shake(f);$('sc').select()}};
+ if($('start'))$('start').onclick=()=>{S.end=Date.now()+S.mins*6e4;S.paused=false;setStage(1);tone([262,392],.25)};
+ tick();tea()}
+let helpKey='';function help(){const h=$('help');if(!h)return;const m=(S.mins*6e4-left())/6e4;let out=[];KS.forEach(k=>{if(S.on.includes(k))return;const L=S.lv1.includes(k)?[...HELP1[k],LAST]:HELP0,e=S.more[k+(S.lv1.includes(k)?1:0)]||0,n=Math.max(e,L.filter(x=>m>=x[0]).length);if(n)out.push([k,L[Math.min(n,L.length)-1][1]])});
+ const key=JSON.stringify(out);if(key===helpKey)return;if(helpKey&&out.length)tone([523,659],.18);helpKey=key;h.hidden=!out.length;h.innerHTML=out.map(([k,t])=>`<div style="--c:${ART.TEAM[k].color}"><i>${ART.sym(k)}</i><span><b>${ART.TEAM[k].name} 모둠</b> ${t}</span></div>`).join('')}
+const shake=e=>{e.classList.remove('shake');void e.offsetWidth;e.classList.add('shake')},flash=()=>{const f=$('flash');f.classList.remove('f');void f.offsetWidth;f.classList.add('f')};
+function setStage(n){const p=S.stage;S.stage=Math.max(0,Math.min(4,n));if(p==0&&S.stage>0&&!S.end)S.end=Date.now()+S.mins*6e4;
+ if(S.stage==4&&!S.done){S.left=left();S.done=1;grand()}else if(S.stage<4&&S.done){S.done=0;S.paused=false;S.end=Date.now()+S.left}else if(S.stage>p&&S.stage>1)good();
+ if(S.stage==0){S.end=0;S.on=[];S.lv1=[];S.scr=[];S.maps=[];S.more={};S.paused=false}save();draw()}
+let cur='';$('teams').onclick=e=>{const b=e.target.closest('button.team');if(!b)return;cur=b.dataset.k;$('ask').style.setProperty('--c',ART.TEAM[cur].color);$('askh').textContent=ART.TEAM[cur].name+' 모둠의 기억';openAsk(S.lv1.includes(cur)?'책 금고 안 카드에 적힌 <b>기억 암호 두 글자</b>를 넣으세요.':'1번, 2번, 3번 대원의 숫자를 순서대로 넣으세요.')};const openAsk=t=>{$('askp').innerHTML=t;$('askp').hidden=false;$('askf').hidden=false;$('askc').value='';$('askm').textContent='';$('ask').showModal();$('askc').focus()};
+$('sbtn').onclick=()=>{cur='screw';$('ask').style.setProperty('--c',ART.C.sun);$('askh').textContent='황금 나사';openAsk('나사에 적힌 두 자리 번호를 넣으세요. 지도 그림 한 칸이 나타나요.')};
+$('askx').onclick=()=>$('ask').close();
+function add(k){if(!S.on.includes(k))S.on.push(k);if(!S.lv1.includes(k))S.lv1.push(k);save();flash();good();draw();if(S.on.length==4)setTimeout(()=>{if(S.stage==1&&S.on.length==4)setStage(2)},3200)}
+const no=t=>{bad();$('askm').textContent=t;shake($('askf'));$('askc').select()};
+$('askf').onsubmit=e=>{e.preventDefault();const v=$('askc').value,c=clean(v);if(!c)return;
+ if(cur=='screw'){if(!ok('screw',v))return no('이런 나사는 없어요. 번호를 다시 보세요.');if(S.scr.includes(c))return no('이미 넣은 나사예요. 다른 나사를 찾아보세요.');
+  /* 아직 못 끝낸 모둠, 늦게 끝낸 모둠의 지도부터 보여 줘요 */
+  const n=[...KS.filter(k=>!S.on.includes(k)),...[...S.on].reverse()].find(k=>!S.maps.includes(k));S.scr.push(c);S.maps.push(n);save();$('ask').close();good();draw();return}
+ if(!S.lv1.includes(cur)){if(ok(cur+'1',v)){S.lv1.push(cur);save();good();draw();$('askp').hidden=$('askf').hidden=true;$('askh').textContent='맞았어요!';$('askp').hidden=false;$('askp').innerHTML='<b>'+ART.TEAM[cur].name+' 모둠은 선생님께 두 번째 미션 카드를 받으세요.</b>';return}
+  if(ok(cur,v)){S.lv1.push(cur);$('ask').close();add(cur);return}return no('맞지 않아요. 세 대원의 답을 하나씩 다시 확인해 보세요.')}
+ if(ok(cur,v)){$('ask').close();add(cur);return}const o=KS.find(k=>k!==cur&&ok(k,v));no(o?`이 암호는 ${ART.TEAM[o].name} 모둠의 기억이에요.`:/^\d+$/.test(c)?'숫자가 아니라 금고 안 카드의 두 글자를 넣어요.':'맞지 않아요. 카드의 두 글자를 그대로 넣어 보세요.')};
+/* 선생님 메뉴 */
+function tea(){const q=t=>document.querySelector(`[data-t=${t}]`);q('pause').textContent=S.paused?'다시 시작':'잠깐 멈추기';q('pause').disabled=S.stage==0||!!S.done;q('snd').textContent=S.snd?'소리 끄기':'소리 켜기';if(document.activeElement!==$('min'))$('min').value=S.mins;
+ $('tt').innerHTML=KS.map(k=>`<button class="b" data-tk="${k}">${ART.TEAM[k].name} ${S.on.includes(k)?'끄기':'켜기'}</button>`).join('');$('th').innerHTML=KS.map(k=>`<button class="b" data-th="${k}" ${S.stage!=1||S.on.includes(k)?'disabled':''}>${ART.TEAM[k].name}</button>`).join('')}
+$('tbtn').onclick=()=>{tea();$('tea').showModal()};
+$('min').onchange=()=>{const m=Math.max(5,Math.min(120,+$('min').value||40)),d=(m-S.mins)*6e4;S.mins=m;if(S.stage>0&&!S.done){if(S.paused)S.left+=d;else S.end+=d}save();draw()};
+$('tea').onclick=e=>{const h=e.target.dataset.th;if(h){const q=h+(S.lv1.includes(h)?1:0);S.more[q]=Math.min(2,(S.more[q]||0)+1);save();draw();return}const k=e.target.dataset.tk,t=e.target.dataset.t;if(k){if(S.on.includes(k)){S.on=S.on.filter(x=>x!==k);if(S.stage>1)setStage(1);save();draw()}else if(S.stage==1)add(k);else{S.on.push(k);save();draw()}return}
+ if(t=='close')$('tea').close();if(t=='pause'){if(S.paused){S.end=Date.now()+S.left;S.paused=false}else{S.left=S.end-Date.now();S.paused=true}save();draw()}
+ if((t=='p5'||t=='m5')&&S.stage>0&&!S.done){const d=t=='p5'?3e5:-3e5;if(S.paused)S.left+=d;else S.end+=d;save();draw()}
+ if(t=='prev'&&S.stage>0){if(S.stage==2)S.on=[];setStage(S.stage-1)}if(t=='next'){if(S.stage==1)S.on=[...KS];setStage(S.stage+1)}
+ if(t=='snd'){S.snd=!S.snd;save();tea()}if(t=='full'){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{});$('tea').close()}
+ if(t=='reset'&&confirm('처음 화면으로 돌아가고 시간과 기억을 모두 지울까요?')){const m=S.mins,s=S.snd;S=Object.assign(fresh(),{mins:m,snd:s});warned='';save();draw();$('tea').close()}};
+$('scene').innerHTML=ART.island();draw();if(S.stage==1&&S.on.length==4)setStage(2);setInterval(tick,250);
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script></body></html>

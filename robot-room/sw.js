@@ -1,0 +1,7 @@
+/* 인터넷이 끊겨도 열리게 저장해 두기. 인터넷이 되면 언제나 새 파일을 먼저 받아요. */
+const CACHE='robot-room-v1';
+const CORE=['./','index.html','control.html','scan.html','art.js','common.css','jsqr.js','fonts/bhs-1.woff2','fonts/bhs-10.woff2','fonts/bhs-106.woff2','fonts/bhs-11.woff2','fonts/bhs-12.woff2','fonts/bhs-13.woff2','fonts/bhs-14.woff2','fonts/bhs-15.woff2','fonts/bhs-17.woff2','fonts/bhs-2.woff2','fonts/bhs-20.woff2','fonts/bhs-3.woff2','fonts/bhs-4.woff2','fonts/bhs-5.woff2','fonts/bhs-6.woff2','fonts/bhs-7.woff2','fonts/bhs-8.woff2','fonts/bhs-9.woff2','fonts/bhs-latin.woff2','fonts/display.css','fonts/pretendard-ExtraBold.woff2','fonts/pretendard-Medium.woff2'];
+self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting())));
+self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('robot-room-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
+self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET'||new URL(r.url).origin!==location.origin)return;
+ e.respondWith((async()=>{const c=await caches.open(CACHE);try{const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),4000),res=await fetch(r.url,{cache:'no-cache',signal:ctl.signal});clearTimeout(t);if(res.ok)await c.put(r.url.split('#')[0],res.clone());return res}catch(x){return (await c.match(r,{ignoreSearch:true}))||Response.error()}})())});

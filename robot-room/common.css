@@ -1,0 +1,14 @@
+@font-face{font-family:Pre;src:url(fonts/pretendard-Medium.woff2) format("woff2");font-weight:500}
+@font-face{font-family:Pre;src:url(fonts/pretendard-ExtraBold.woff2) format("woff2");font-weight:800}
+:root{--ink:#16263a;--night:#22384f;--sand:#e6d0a0;--snow:#f4f1e6;--sun:#f2b544;--rust:#d9603a;--wave:#2f6f86;--wood:#2c6a4c;--sky:#c2532f;--snowt:#5b5a94;--disp:"Black Han Sans",Pre,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;font:500 18px/1.55 Pre,"Malgun Gothic",sans-serif;color:var(--ink);word-break:keep-all}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0}
+:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
+.sym{display:block;width:100%;height:100%}
+[hidden]{display:none!important}
+.robot .eye-on{opacity:0}.robot.awake .eye-on{opacity:1}.robot.awake .eye-off{opacity:0}
+.robot .glow{opacity:.12;transition:opacity 1.4s}.robot.awake .glow{opacity:1}
+.bob{animation:bob 4s ease-in-out infinite alternate}@keyframes bob{from{transform:translateY(-4px)}to{transform:translateY(4px)}}
+@media (prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition-duration:.01s!important}}
