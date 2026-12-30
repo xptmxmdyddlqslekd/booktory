@@ -11,21 +11,25 @@ const symPath={
 const sym=(k,color='currentColor',w=8)=>`<svg viewBox="0 0 100 100" class="sym" aria-hidden="true"><g fill="none" stroke="${color}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${symPath[k]}</g></svg>`;
 const symG=(k,x,y,s,color,w=8)=>`<g transform="translate(${x} ${y}) scale(${s/100})" fill="none" stroke="${color}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${symPath[k]}</g>`;
 
-/* 로즈: 물탱크 몸통, 손잡이 달린 머리 */
+/* 로즈: 둥근 머리와 둥근 몸, 입 없는 얼굴, 렌즈 눈, 가는 금속 팔다리, 푸른 빛. 영화 그림을 옮기지 않고 특징만 살려 직접 그렸어요. */
 function robot(awake=false,lamps=[]){
- const ks=['wave','wood','sky','snow'];
+ const ks=['wave','wood','sky','snow'],W='#eceee6',W2='#c9d0cb',M='#7d8a8f',D='#3d4a52',B='#7fd4ea';
+ const tube=(d,w)=>`<path d="${d}" fill="none" stroke="${D}" stroke-width="${w+5}" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${M}" stroke-width="${w}" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${D}" stroke-width="${w}" stroke-dasharray="2.500 11" opacity=".55"/>`;
+ const leg=x=>`${tube(`M${x*32} 172L${x*36} 236`,13)}<path d="M${x*36-15} 208q15-10 30 0l4 36h-38z" fill="${W}" stroke="${M}" stroke-width="2.500"/><path d="M${x*36+4} 204q8 1 11 4l4 36h-12z" fill="${W2}"/><path d="M${x*36-32} 268q0-28 32-28t32 28z" fill="${W}" stroke="${M}" stroke-width="2.500"/><path d="M${x*36+8} 241q24 4 24 27h-18q2-18-6-27z" fill="${W2}"/><path d="M${x*36-32} 264h64v4h-64z" fill="${D}"/>`;
+ const arm=x=>`${tube(`M${x*82} 62Q${x*116} 88 ${x*112} 142`,12)}<circle cx="${x*82}" cy="60" r="17" fill="${W}" stroke="${M}" stroke-width="2.500"/><circle cx="${x*82}" cy="60" r="7" fill="${M}"/><g transform="translate(${x*112} 146)"><path d="M-10 26l-4 20M0 30v22M10 26l4 20" stroke="${D}" stroke-width="8" stroke-linecap="round"/><path d="M-16 0q16-12 32 0v18q0 14-16 14t-16-14z" fill="${W}" stroke="${M}" stroke-width="2.500"/><path d="M5-6q8 2 11 6v18q0 11-9 13q4-16-2-37z" fill="${W2}"/><path d="M-13 8h26" stroke="${awake?B:M}" stroke-width="3.500"/></g>`;
  return `<g class="robot ${awake?'awake':''}">
- <g class="r-leg"><rect x="-58" y="176" width="30" height="74" rx="8" fill="#6f7d80"/><rect x="28" y="176" width="30" height="74" rx="8" fill="#6f7d80"/><path d="M-72 250h58v18h-66q0-14 8-18zM72 250H14v18h66q0-14-8-18z" fill="#4d5a5e"/></g>
- <g class="r-arm l"><path d="M-84 40q-42 34-34 96" fill="none" stroke="#6f7d80" stroke-width="22" stroke-linecap="round"/><path d="M-136 132h34v22q-17 18-34 0z" fill="${C.rust}"/></g>
- <g class="r-arm r"><path d="M84 40q42 34 34 96" fill="none" stroke="#6f7d80" stroke-width="22" stroke-linecap="round"/><path d="M136 132h-34v22q17 18 34 0z" fill="${C.rust}"/></g>
- <path d="M-86 24q0-18 18-18H68q18 0 18 18V150q0 40-40 40H-46q-40 0-40-40z" fill="#c9cfc6"/><path d="M52 6h16q18 0 18 18V150q0 40-40 40H30q30-10 30-50V24q0-14-8-18z" fill="#aab3ac"/>
- <path d="M-86 44H86M-84 158H84" stroke="#7f8b89" stroke-width="4"/>
- ${ks.map((k,i)=>{const x=-54+(i%2)*56,y=58+Math.floor(i/2)*48,on=lamps.includes(k);return `<rect x="${x}" y="${y}" width="50" height="42" rx="6" fill="${on?C.sun:'#5c686b'}" class="lamp ${on?'on':''}" data-k="${k}"/>${symG(k,x+10,y+6,30,on?C.ink:'#8b9798',9)}`}).join('')}
- <g class="r-head"><rect x="-14" y="-14" width="28" height="24" fill="#6f7d80"/><path d="M-66-26q-6-78 66-78t66 78q0 14-14 14H-52q-14 0-14-14z" fill="#d9ddd2"/><path d="M36-92q32 18 30 66q0 14-14 14H26q22-30 10-80z" fill="#b7bfb6"/>
- <path d="M-22-104q0-26 22-26t22 26" fill="none" stroke="#6f7d80" stroke-width="9"/>
- <rect x="-50" y="-70" width="100" height="40" rx="20" fill="${C.ink}"/>
- <g class="eye-on"><circle cx="-23" cy="-50" r="11" fill="${C.sun}"/><circle cx="23" cy="-50" r="11" fill="${C.sun}"/></g>
- <g class="eye-off" stroke="#7d8c93" stroke-width="5" stroke-linecap="round"><path d="M-33-48h20M13-48h20"/></g></g></g>`}
+ <g class="r-leg">${leg(-1)}${leg(1)}</g><g class="r-arm l">${arm(-1)}</g><g class="r-arm r">${arm(1)}</g>
+ <circle cx="0" cy="98" r="88" fill="${W}" stroke="${M}" stroke-width="2.500"/><path d="M34 17a88 88 0 0 1 0 162q34-32 34-81T34 17z" fill="${W2}"/><path d="M-84 72Q0 40 84 72" fill="none" stroke="${M}" stroke-width="2.500"/><path d="M-72 149Q0 178 72 149" fill="none" stroke="${M}" stroke-width="2.500"/>
+ <path class="glow" d="M-42 35Q0 21 42 35" fill="none" stroke="${B}" stroke-width="6" stroke-linecap="round"/>
+ <path d="M58 128l12-9M61 137l9-6" stroke="${M}" stroke-width="2.500" stroke-linecap="round"/>
+ ${ks.map((k,i)=>{const x=-50+(i%2)*52,y=57+Math.floor(i/2)*46,on=lamps.includes(k);return `<rect x="${x}" y="${y}" width="48" height="42" rx="12" fill="${on?C.sun:'#56646c'}" class="lamp ${on?'on':''}" data-k="${k}"/>${symG(k,x+10,y+7,28,on?C.ink:'#a3afb3',9)}`}).join('')}
+ <g class="r-head"><path d="M-17-4h34v18q-17 7-34 0z" fill="${D}"/><path d="M-17 2h34M-17 8h34" stroke="${M}" stroke-width="2.500"/>
+ <rect x="-76" y="-78" width="16" height="36" rx="7" fill="${M}"/><rect x="60" y="-78" width="16" height="36" rx="7" fill="${M}"/>
+ <circle cx="0" cy="-62" r="67" fill="${W}" stroke="${M}" stroke-width="2.500"/><path d="M28-123a67 67 0 0 1 0 122q27-24 27-61t-27-61z" fill="${W2}"/><path d="M-60-92Q0-114 60-92" fill="none" stroke="${M}" stroke-width="2.500"/>
+ <path class="glow" d="M-20-113Q0-118 20-113" fill="none" stroke="${B}" stroke-width="5" stroke-linecap="round"/>
+ ${[-27,27].map(x=>`<circle cx="${x}" cy="-60" r="23" fill="${M}"/><circle cx="${x}" cy="-60" r="19.500" fill="${C.ink}"/>`).join('')}
+ <g class="eye-on">${[-27,27].map(x=>`<circle cx="${x}" cy="-60" r="13.500" fill="none" stroke="${B}" stroke-width="4.500"/><circle cx="${x}" cy="-60" r="5" fill="${B}"/><circle cx="${x+7}" cy="-68" r="3.500" fill="#fff"/>`).join('')}</g>
+ <g class="eye-off" fill="none" stroke="#51636e" stroke-width="4" stroke-linecap="round"><path d="M-38-57q11 7 22 0M16-57q11 7 22 0"/></g></g></g>`}
 
 const pine=(x,y,s,c=C.pine)=>`<path transform="translate(${x} ${y}) scale(${s})" d="M0-150L-34-98H-18L-50-52H-26L-62 0H-9V24H9V0H62L26-52H50L18-98H34Z" fill="${c}"/>`;
 /* 기러기 옆모습, 약 80x50 */
@@ -83,7 +87,7 @@ function board(k,o={}){const b=BOARD[k],P=[...bez(b.p),...bez(b.c)],I='#16263a';
  const [X,Y]=b.at;
  return `<svg viewBox="0 0 1188 840" class="board"><rect width="1188" height="840" fill="#fff"/><g fill="none" stroke="${I}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">${m}</g><path d="${b.c}" fill="none" stroke="${I}" stroke-width="9"/><path d="${b.p}" fill="none" stroke="${I}" stroke-width="14" stroke-dasharray="2 32" stroke-linecap="round"/>`+
  `<circle cx="${X}" cy="${Y}" r="84" fill="#fff" stroke="${I}" stroke-width="8"/>`+(o.hide?`<text x="${X}" y="${Y+36}" font-size="104" font-weight="800" text-anchor="middle" fill="${I}">?</text>`:symG(k,X-55,Y-55,110,I,9))+
- (k=='snow'?`<g fill="#fff" stroke="${I}" stroke-width="8"><rect x="180" y="606" width="96" height="84" rx="10"/><path d="M188 602q0-70 40-70t40 70z"/><path d="M208 570h40" stroke-width="11"/></g>`:'')+
+ (k=='snow'?`<g fill="#fff" stroke="${I}" stroke-width="8"><path d="M212 690v26M244 690v26M188 636q-24 14-22 44M268 636q24 14 22 44"/><circle cx="228" cy="654" r="42"/><path d="M186 566h12v28h-12zM258 566h12v28h-12z"/><circle cx="228" cy="580" r="36"/><path d="M200 640q28-10 56 0"/></g><g fill="${I}"><circle cx="214" cy="580" r="11"/><circle cx="242" cy="580" r="11"/></g>`:'')+
  (k=='wood'?`<path d="M950 646V536l78 28-78 30" fill="none" stroke="${I}" stroke-width="9" stroke-linejoin="round"/>`:'')+
  (o.uv?`<text x="640" y="690" font-size="150" font-weight="800" text-anchor="middle" fill="none" stroke="#7a5bd0" stroke-width="2.500" stroke-dasharray="7 6">${b.uv}</text>`:'')+'</svg>'}
 const screw=()=>`<svg viewBox="0 0 100 130" class="screw"><path d="M50 4L88 25V60L50 80L12 60V25Z" fill="${C.sun}" stroke="#a36f12" stroke-width="4" stroke-linejoin="round"/><path d="M29 42h42" stroke="#7d5208" stroke-width="10" stroke-linecap="round"/><path d="M36 74V116L50 127L64 116V74" fill="#dc9c2c" stroke="#a36f12" stroke-width="4" stroke-linejoin="round"/><path d="M36 88l28-8M36 101l28-8M36 114l28-8" stroke="#a36f12" stroke-width="4"/></svg>`;

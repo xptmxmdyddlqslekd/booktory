@@ -9,5 +9,6 @@ button{cursor:pointer;border:0}
 .sym{display:block;width:100%;height:100%}
 [hidden]{display:none!important}
 .robot .eye-on{opacity:0}.robot.awake .eye-on{opacity:1}.robot.awake .eye-off{opacity:0}
+.robot .glow{opacity:.12;transition:opacity 1.4s}.robot.awake .glow{opacity:1}
 .bob{animation:bob 4s ease-in-out infinite alternate}@keyframes bob{from{transform:translateY(-4px)}to{transform:translateY(4px)}}
 @media (prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition-duration:.01s!important}}
