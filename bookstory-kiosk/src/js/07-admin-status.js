@@ -1,0 +1,19 @@
+/* 교사 화면 상태판: 대출 자료 기준일 · 장서 갱신일 · 인터넷/독서로 · 저장 공간 · 프로그램 버전 */
+const BS_VERSION='2026.12.23 (33판)';
+try{localStorage.removeItem('bookstory_cloud_v1');indexedDB.deleteDatabase('firebaseLocalStorageDb')}catch(e){}/* 예전 '집에서도 보기'(온라인 합계 올리기) 기록 — 기능을 없애서 지움 */
+{const c=$('hc-on');if(c){c.checked=document.documentElement.classList.contains('hc');c.addEventListener('change',()=>{document.documentElement.classList.toggle('hc',c.checked);try{localStorage.setItem('bookstory_hc_v1',c.checked?'on':'off')}catch(e){}})}}
+function sysStatus(){const box=$('sys-status');if(!box)return;box.replaceChildren();const cell=(ic,label,val,warn)=>{const c=el('div','sys-cell'+(warn?' warn':''));c.append(el('b',null,ic+' '+label),el('span',null,val));box.append(c);return c},set=(c,val,warn)=>{c.lastChild.textContent=val;c.classList.toggle('warn',!!warn)};
+ {const age=D.empty?99:day(localDate())-rawLast,c=D.empty?null:dataCut();cell('📅','대출 자료 기준',D.empty?'없음 — 대출 기록을 넣어 주세요':(c!=null?iso(c).replaceAll('-','.')+'까지':'기록 없음')+(D.updated?' · '+String(D.updated).slice(0,10).replaceAll('-','.')+' 넣음':''),age>7)}
+ {const c=cell('📚','장서 목록(catalog.json)','확인 중…');fetch('catalog.json',{cache:'no-cache',headers:{Range:'bytes=0-1023'}}).then(r=>{if(!r.ok&&r.status!==206)throw 0;return r.text()}).then(t=>{const m=t.slice(0,4000).match(/"updated"\s*:\s*"([^"]+)"/);set(c,m?m[1].replaceAll('-','.')+' 갱신':'날짜 정보 없음',!m)}).catch(()=>set(c,'읽지 못함',true))}
+ {const c=cell('🌐','인터넷 · 독서로','확인 중…');if(!navigator.onLine)set(c,'인터넷 끊김 — 랜선·와이파이를 확인해 주세요',true);else{const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),7000);fetch(D.searchUrl||'https://read365.edunet.net/',{mode:'no-cors',cache:'no-store',signal:ac.signal}).then(()=>set(c,'연결됨 · 독서로 응답 있음')).catch(()=>set(c,'인터넷은 연결됐지만 독서로가 응답하지 않아요',true)).finally(()=>clearTimeout(tm))}}
+ {const c=cell('🗄','저장 공간','확인 중…');let ls=0;try{for(let k=0;k<localStorage.length;k++){const n=localStorage.key(k);ls+=n.length+(localStorage.getItem(n)||'').length}}catch(e){}const kb=Math.round(ls*2/1024);
+  const mb=n=>n>=1073741824?(n/1073741824).toFixed(1)+'GB':(n/1048576).toFixed(n<10485760?1:0)+'MB';
+  if(navigator.storage&&navigator.storage.estimate){Promise.all([navigator.storage.estimate(),navigator.storage.persisted?navigator.storage.persisted():Promise.resolve(null)]).then(([e,p])=>{const use=e.usage||0,q=e.quota||0,pct=q?use/q*100:0;set(c,mb(use)+' 사용'+(q?' / '+mb(q):'')+' · 출석·배지 '+fmt(kb)+'KB'+(p===true?' · 보호됨':''),pct>80||kb>4000)}).catch(()=>set(c,'출석·배지 '+fmt(kb)+'KB',kb>4000))}else set(c,'출석·배지 '+fmt(kb)+'KB',kb>4000)}
+ cell('🏷','프로그램 버전',BS_VERSION);
+ try{if(ptsOn()){const Y=ptsLoad()[ptsSyOf(localDate())]||{list:[]},n=Y.list.filter(c=>c.st==='wait').length;if(n)cell('🛒','포인트 상점','새 구매 '+n+'건 — 🪙 포인트 탭에서 확인',true)}}catch(e){}
+}
+function openAdmin(){bkOnAdmin();staleNote();hideAttract();if(lucky.open)lucky.close();if(mine.open)mine.close();const t=D.terms||[];[['t1a',0,1],['t1b',0,2],['t2a',1,1],['t2b',1,2]].forEach(([id,i,j])=>{$(id).value=(t[i]&&t[i][j])||''});$('admin-shelf').value=(D.excludeShelf||['T','D','R']).join(', ');{const t=new Date();$('admin-asof').value=t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0')}$('admin-sizes').value=D.sizesText||'';attSummary();pinState();$('admin-scan').checked=D.scanOnly!=null?!!D.scanOnly:true;$('admin-picks').value=linesOf(D.picks);$('admin-notices').value=linesOf(OWN.notices);$('admin-info').value=linesOf(D.info);renderStats();renderLikeAdmin();renderEditors();archState();renderLockAdmin();actInfo();{let t='data';try{t=localStorage.getItem('bookstory_admintab')||'data'}catch(e){}adminTab(t)}if(posters===null)posters=OWN.posters.slice();renderPosters();fillReport();admin.showModal()}
+$('admin-close').addEventListener('click',()=>admin.close());
+document.addEventListener('keydown',ev=>{if(ev.ctrlKey&&ev.shiftKey&&ev.code==='KeyY'){ev.preventDefault();requestAdmin()}});
+
+

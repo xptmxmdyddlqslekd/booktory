@@ -1,0 +1,21 @@
+<script>/* 독립 스크립트: 본 프로그램에 오류가 나도 책 찾기는 항상 동작 + 오류 표시 */
+(function(){var FALL='https://read365.edunet.net/PureScreen/SchoolSearch?schoolName=%EC%9A%B4%EC%95%94%EC%B4%88%20%ED%95%A8%EB%B0%95%EA%BD%83%EB%8F%84%EC%84%9C%EA%B4%80&provCode=J10&neisCode=J100004329';
+function base(){try{return (window.__bsD&&window.__bsD.searchUrl)||FALL}catch(e){return FALL}}
+document.addEventListener('click',function(ev){var a=ev.target.closest&&ev.target.closest('#search-home,#search-side,#lucky-search,#bi-search');if(!a)return;var h=a.getAttribute('href');var url=(h&&/^https?:/.test(h))?h:base();ev.preventDefault();go(url)},true);
+var netT=null,lastUrl='';
+function hideNet(){var n=document.getElementById('net-box');if(n)n.hidden=true;clearTimeout(netT)}
+function showNet(){var g=document.getElementById('go-search');if(g)g.hidden=true;var n=document.getElementById('net-box');if(!n){location.href=lastUrl;return}n.hidden=false;var c=15,t=document.getElementById('net-auto');clearTimeout(netT);(function tick(){if(t)t.textContent=c+'초 뒤 자동으로 닫혀요';if(c--<=0){hideNet();return}netT=setTimeout(tick,1000)})()}
+function reach(url,cb){var done=false,fin=function(ok){if(!done){done=true;cb(ok)}};if(navigator.onLine===false){fin(false);return}
+ try{var ctl=window.AbortController?new AbortController():null;setTimeout(function(){if(ctl)ctl.abort();fin(false)},6000);fetch(url.split('?')[0].replace(/\/PureScreen\/.*$/,'/')+'?_='+Date.now(),{mode:'no-cors',cache:'no-store',signal:ctl?ctl.signal:undefined}).then(function(){fin(true)},function(){fin(false)})}catch(e){fin(true)}}
+function go(url){lastUrl=url;hideNet();var g=document.getElementById('go-search');if(g)g.hidden=false;reach(url,function(ok){if(ok)location.href=url;else showNet()})}
+document.addEventListener('click',function(ev){var t=ev.target;if(!t.closest)return;if(t.closest('#net-retry')){go(lastUrl)}else if(t.closest('#net-home')||t===document.getElementById('net-box')){hideNet()}});
+window.addEventListener('pageshow',function(){var g=document.getElementById('go-search');if(g)g.hidden=true;hideNet()});
+function urlFor(q){var b=base();q=String(q||'').trim().replace(/[\u3131-\u3163]+$/,'').trim();if(!q)return b;return /\/SchoolSearch\?/.test(b)?b.replace('/SchoolSearch?','/SchoolSearchResult?searchKeyword='+encodeURIComponent(q)+'&'):b}
+/* 많이 찾은 검색어(교사용 통계): 이 PC에만 저장, 숫자 4자리 이상(대출증·등록번호)은 저장하지 않음 */
+function qlog(q){try{q=String(q||'').trim().replace(/\s+/g,' ');if(!q||q.length>40||/\d{4,}/.test(q))return;var k='bookstory_queries_v1',o=JSON.parse(localStorage.getItem(k)||'{}'),d=new Date(),m=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'),mm=o[m]=o[m]||{};mm[q]=(mm[q]||0)+1;var ks=Object.keys(mm);if(ks.length>400){ks.sort(function(a,b){return mm[a]-mm[b]});ks.slice(0,ks.length-300).forEach(function(x){delete mm[x]})}localStorage.setItem(k,JSON.stringify(o))}catch(e){}}
+window.__bsUrl=urlFor;window.__bsGo=go;window.__bsQlog=qlog;
+document.addEventListener('click',function(ev){if(ev.target.closest&&ev.target.closest('#q-go')){var i=document.getElementById('q-home');var v=i?i.value:'';if(i)i.value='';qlog(v);go(urlFor(v))}},true);
+document.addEventListener('keydown',function(ev){if(window.__BOOKSTORY_OK)return;if(ev.target&&ev.target.id==='q-home'&&ev.key==='Enter'){ev.preventDefault();qlog(ev.target.value);go(urlFor(ev.target.value))}},true);
+function showErr(m){try{var e=document.getElementById('js-error');if(!e){e=document.createElement('p');e.id='js-error';e.style.cssText='position:fixed;left:8px;bottom:4px;z-index:300;font:12px sans-serif;color:#c94130;background:#fff;padding:2px 6px;border-radius:4px;max-width:60vw';document.body.appendChild(e)}e.textContent='⚠ 프로그램 오류: '+m}catch(x){}}
+window.addEventListener('load',function(){setTimeout(function(){if(!window.__BOOKSTORY_OK)showErr('프로그램이 끝까지 열리지 않았어요. 인터넷 연결을 확인하고 F5로 새로 고쳐 주세요.')},12000)});
+window.addEventListener('error',function(ev){showErr((ev.message||'')+(ev.lineno?' (줄 '+ev.lineno+':'+ev.colno+')':''))});})();</script>

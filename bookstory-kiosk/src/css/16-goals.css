@@ -1,0 +1,11 @@
+/* PR10: 목표 게이지 · 독서로 칩 · 알림 */
+.stale-note.warn{background:#ffecec;color:#a11d1d}
+.crown-chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:10px}.cchip{display:flex;align-items:center;justify-content:center;gap:4px;padding:6px 8px;border-radius:999px;background:#fff;border:2px solid #f0d27a;color:#5a4200;font-weight:800;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.crown-chips.sm{margin-top:6px;gap:5px}.crown-chips.sm .cchip{font-size:12px;padding:3px 6px;border-width:1px;justify-content:flex-start}
+.crown-cele .crown-chips{max-width:560px;margin:10px auto 0}
+#bd-chips{margin:6px -8px 12px}#bd-chips .cchip{font-size:12.5px;padding:5px 3px;letter-spacing:-.04em;gap:2px;border-width:1.5px}#bd-chips .crown-chips{margin-top:4px}
+.grows,.goal-rows{display:grid;gap:8px;margin-top:8px}.grow{display:grid;grid-template-columns:110px 1fr auto;gap:12px;align-items:center}.grow-l{font-weight:800;font-size:15px;color:var(--navy)}.grow-tr{height:14px;border-radius:99px;background:#eef2f9;overflow:hidden}.grow-tr.none{background:transparent}.grow-tr i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#ffcf50,#ff9a3c)}.grow-tr i.done{background:linear-gradient(90deg,#3cc47c,#1f9d5c)}.grow-v{font-weight:800;font-size:15px;color:#1d3f8a;white-space:nowrap}
+.home-wide .hw-goal small{margin-top:6px}
+.goal-inputs{display:flex;flex-wrap:wrap;gap:8px 18px}.goal-inputs input{width:100px;font-size:15px;padding:3px 6px}
+@media(max-width:560px){.grow{grid-template-columns:72px 1fr;gap:4px 10px}.grow-v{grid-column:2;font-size:13px}.grow-l{font-size:13px}.crown-chips{grid-template-columns:repeat(2,minmax(0,1fr))}.crown-chips.sm{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
