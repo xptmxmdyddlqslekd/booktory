@@ -6,7 +6,7 @@ function hwAtt(){const o=attLoad();if(!o||!Object.keys(o).length)return null;con
  for(let d=new Date(now);days.length<7;d.setDate(d.getDate()-1)){const w=d.getDay();if(w===0||w===6)continue;const k=localDate(d);days.unshift(Object.keys(o[k]||{}).length)}
  const mon=today.slice(0,7);let total=0;Object.keys(o).forEach(k=>{if(k.startsWith(mon))total+=Object.keys(o[k]||{}).length});return {today:Object.keys(o[today]||{}).length,days,total,m:now.getMonth()+1}}
 function hwEvt(){const it=newsItems();for(const n of it.notices){const d=dday(n);if(d)return {n,d}}return null}
-function hwGoal(){if(D.empty||!RAW_EVENTS.length)return null;const P=goalPeriods(),C=goalCfg(),cut=cutLabel();
+function hwGoal(){if(D.empty)return null;const P=goalPeriods(),C=goalCfg(),cut=cutLabel();
  if(P.vac){const o=attLoad()||{},kids=new Set();Object.keys(o).forEach(k=>{const d=day(k);if(d>=P.vac.from&&d<=P.vac.to)Object.keys(o[k]||{}).forEach(c=>kids.add(c))});return {vac:1,rows:[['방학에 온 친구',kids.size,C.vkids,'명'],['방학 대출',countLoans(P.vac.from,P.vac.to),C.vloans,'권']],cut}}
  const on=P.sy>=GOAL_FROM;return {rows:[['이번 학기',countLoans(P.sem.from,P.sem.to),on?C.sem:0,'권'],['올해',countLoans(P.year.from,P.year.to),on?C.year:0,'권']],cut,on}}
 let hwTimer=null,hwIdx=0;

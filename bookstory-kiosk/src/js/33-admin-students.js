@@ -9,7 +9,7 @@ function stuInfo(p,codes){const a=attLoad()||{},cs=[...(codes||[])];const now=ne
  let main=cs[0]||'';cs.forEach(c=>{if(Object.keys(a).filter(d=>a[d][c]).length>Object.keys(a).filter(d=>a[d][main]).length)main=c});
  const rows=stuLoans(p);let c=null;try{c=badgeStats(p,main,rows)}catch(e){}
  const bl=c?BADGES.map(b=>{const v=b.v(c)||0;return {b,v,lv:b.goals.filter(g=>v>=g).length}}):[];
- return {c,days,time,year:days.filter(d=>d>=ys).length,month:days.filter(d=>d.startsWith(mon)).length,best:c?c.attBest||0:0,rows,yearLoans:rows.filter(r=>r[0]>=0).length,bl,got:bl.filter(x=>x.lv).length,last:days.length?days[days.length-1]:''}}
+ return {c,days,time,year:days.filter(d=>d>=ys).length,month:days.filter(d=>d.startsWith(mon)).length,best:c?c.attBest||0:0,rows,yearLoans:rows.filter(r=>origin+r[0]>=day(ys)).length,bl,got:bl.filter(x=>x.lv).length,last:days.length?days[days.length-1]:''}}
 function stuFill(){const s=$('stu-cls');if(s.options.length)return;D.classes.forEach((c,i)=>{const o=el('option',null,c[0]+'학년 '+c[1]+'반');o.value=i;s.append(o)});s.value=stuState.c!=null?stuState.c:0}
 function stuMembers(ci){return D.pupils.map((c,p)=>c===ci?p:-1).filter(p=>p>=0).sort((a,b)=>(stuNo(a)||999)-(stuNo(b)||999)||a-b)}
 function stuRender(){stuFill();const ci=+$('stu-cls').value;stuState.c=ci;const cm=stuCodeMap(),box=clear('stu-table');
